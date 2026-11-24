@@ -41,8 +41,8 @@ This repository provides the source code, but reuse, copying, modification, and 
 | [auth](https://github.com/sho29saka31) | 認証・アカウント管理。`.saka2931.jp` スコープのCookieでセッションを共有（SSO）。表示名は `GET/PATCH /api/profile` 経由 |
 | [管理画面](https://github.com/sho29saka31) | 機能フラグ・緊急メンテナンス・お知らせの管理画面 |
 | `saka2931-infra`（Supabase） | `service_announcements`・`feature_flags` を読み取り専用（anonキー）で参照 |
-| [service](https://github.com/sho29saka31/service) | プライバシーポリシー・利用規約・Cookie・免責・お問い合わせ（`/law/*` と `/info/contact` はそちらへリダイレクト） |
-| [status](https://github.com/sho29saka31/status) | 稼働状況の公開ページ（500・メンテナンス画面からリンク） |
+| [service](https://github.com/sho29saka31/saka2931-service) | プライバシーポリシー・利用規約・Cookie・免責・お問い合わせ（`/law/*` と `/info/contact` はそちらへリダイレクト） |
+| [status](https://github.com/sho29saka31/saka2931-status) | 稼働状況の公開ページ（500・メンテナンス画面からリンク） |
 | [Sporive](https://github.com/sho29saka31/Sporive) | 兄弟アプリ。同じ `saka2931-service` プロジェクトを共有（スキーマは `legal_life` / `sporive` / `auth_app` で分離） |
 
 ## 運用の仕組み
