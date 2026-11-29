@@ -29,7 +29,7 @@
 - 画像は `![代替テキスト](URL "ラベル")` で表示できる。並べると「変更前 → 変更後」の比較表示になる。サニタイズは `img`（`src`・`alt`のみ）と、上記の決まったクラスだけを通す。確認: `node --experimental-strip-types lib/sanitizeHtml.check.ts`
 
 ## 2026-10-26（お知らせ本文をMarkdownに統一）
-- 管理画面で書くお知らせ本文をMarkdownに統一。`lib/sanitizeHtml.ts` の `renderAnnouncementBody` が、`marked` でHTMLに変換してからサニタイズして表示する（見出しはすべてh3、`>` の引用は灰色の囲み、表・リスト・リンクに対応）。移行前に保存されたHTML本文（先頭がタグ）は、変換せずサニタイズだけして従来どおり表示する。確認: `node --experimental-strip-types lib/sanitizeHtml.check.ts`
+- お知らせ本文をMarkdownに統一。`lib/sanitizeHtml.ts` の `renderAnnouncementBody` が、`marked` でHTMLに変換してからサニタイズして表示する（見出しはすべてh3、`>` の引用は灰色の囲み、表・リスト・リンクに対応）。移行前に保存されたHTML本文（先頭がタグ）は、変換せずサニタイズだけして従来どおり表示する。確認: `node --experimental-strip-types lib/sanitizeHtml.check.ts`
 - URLスラッグのないお知らせ（全体向けなど）も一覧・通知バーに表示する。詳細ページのURLはスラッグの代わりにidを使う
 - 詳細ページに番号付きリスト（`ol`）の見た目を追加
 
@@ -49,14 +49,14 @@
 ## 2026-10-05
 - ドキュメント監査：READMEのメンテナンス記述を503の挙動に合わせた
 - 表示名をauthに統一（#48）。本番DBの `legal_life.profiles.display_name` 列を削除（ADR-010の未完了事項のうち表示名の列は完了。旧アカウント機能のテーブル削除は未実施）
-- 緊急メンテナンスの `/maintenance` を、リダイレクト（最終的に200）からURLを変えないrewriteによる **HTTP 503＋`Retry-After: 600`** に変更。外形監視が正常と誤判定していた問題の解消。稼働状況ページへの自動連動は管理画面側
+- 緊急メンテナンスの `/maintenance` を、リダイレクト（最終的に200）からURLを変えないrewriteによる **HTTP 503＋`Retry-After: 600`** に変更。外形監視が正常と誤判定していた問題の解消
 
 ## 2026-10-04
 - ドキュメント更新：Supabase AuthのCustom SMTP（Resend）は設定済み（Sender nameは `auth` に統一）、漏洩パスワード保護は有料プラン向けのため利用不可、メール送信のレート制限は未調整の可能性があり要確認、と反映
 - ドキュメント一式をWikiから `docs/` へ取り込み、現行仕様に合わせて更新（ADR-012）。旧 `docs/user_guide.md` は `User-Guide*.md` に置き換え
 - 全ページのmetadata説明文を書き換え、OGP・Twitterカード・canonicalを整備（`lib/seo.ts`）
 - エラーページを標準の配置（`not-found.tsx` / `error.tsx` / `global-error.tsx` / `maintenance/page.tsx`）へ整理し、緊急メンテナンス時は `/maintenance` へのリダイレクトに統一（以前は `/error/503` へのrewrite。ADR-011）
-- 緊急メンテナンスが `saka2931-service` のRLS（`maintenance_lockdown`）でも効くようになった（管理画面→infra→service同期）。`legal_life` の全テーブルが対象で、管理者とservice_roleは対象外
+- 緊急メンテナンスが `saka2931-service` のRLS（`maintenance_lockdown`）でも効くようになった（infra→service同期）。`legal_life` の全テーブルが対象で、管理者とservice_roleは対象外
 
 ## 2026-09-20
 - `CLAUDE.md` にponytail（怠け者のシニア開発者）規約を導入し、Phase D移行で残った未使用コードを削除
@@ -73,10 +73,10 @@
 - `robots.txt` を追加し、正式公開前ページのクロールを抑制（#34）
 
 ## 2026-09-15
-- アカウント削除(予約制)機能をauthアプリ(`auth.saka2931.jp`)へ移設。`/account/delete`は外部リンクへのリダイレクトに変更。**下記「既知の問題」にあった実削除未実装の問題は、auth側に猶予期間経過後の削除を実行するpg_cron+APIルートを新設したことで解消済み**（`sho29saka31/auth`リポジトリ参照）
+- アカウント削除(予約制)機能をauthアプリ(`auth.saka2931.jp`)へ移設。`/account/delete`は外部リンクへのリダイレクトに変更。**下記「既知の問題」にあった実削除未実装の問題は、auth側に猶予期間経過後の削除を実行するpg_cron+APIルートを新設したことで解消済み**
 - 全リポジトリ横断セキュリティ監査（security-reviewスキル）で発見・修正:
   - **[Medium]** `api/chat/route.ts`のレート制限がX-Forwarded-Forの先頭要素（クライアントが自由に付与できる値）をキーにしており、リクエストごとにランダムなIPを送るだけで無効化できた。改ざん不可な`x-vercel-forwarded-for`に切り替え
-  - **[Medium]** お知らせ本文（`service_announcements.body`）を無サニタイズで`dangerouslySetInnerHTML`していた。書き込みは管理コンソール(管理画面)経由のみだが、多層防御として`isomorphic-dompurify`でサニタイズ
+  - **[Medium]** お知らせ本文（`service_announcements.body`）を無サニタイズで`dangerouslySetInnerHTML`していた。書き込みは管理コンソール経由のみだが、多層防御として`isomorphic-dompurify`でサニタイズ
   - **[Low]** `access_logs`に頻度制限が一切なく、未認証で誰でも到達できるためDB肥大化・DoSのリスクがあった。IPアドレス単位のレート制限トリガーを追加
   - `api/chat/route.ts`の例外メッセージをそのまま返していた箇所を汎用メッセージに変更（内部実装の詳細漏洩防止）
   - `next.config.ts`にセキュリティヘッダーを追加

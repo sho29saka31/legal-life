@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** 管理画面で緊急メンテナンスを有効にすると、middlewareが全ページ(静的アセット・API・管理画面を除く)をここへ転送する */
+/** 緊急メンテナンスを有効にすると、middlewareが全ページ(静的アセット・API・管理画面を除く)をここへ転送する */
 export default function MaintenancePage() {
   return (
     <ErrorPage

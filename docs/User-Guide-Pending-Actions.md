@@ -31,5 +31,5 @@ GTM経由でGA4を計測する方式を採用しています。コード側の�
 
 - Sender emailに使うドメイン(`mail.saka2931.jp`)がResend側で検証済み(SPF/DKIM/DMARC設定済み)である必要がある
 - **レート制限は未調整の可能性がある(要確認)**：Custom SMTPを有効にしたため、Supabaseの Authentication → Rate Limits の「メール送信」の上限を調整できる状態になった。Supabase側の上限は既定値のままの可能性が高く、認証メールの再送や登録が集中すると、Resendの送信枠に余裕があってもSupabase側で429になる。あわせてResend側の送信上限(プランごとの日次・月次の送信数)も確認する。調整方法は [Security Recommendations](User-Guide-Security-Recommendations.md) §2-3
-- 認証メールの文面(Email Templates)や送信まわりは、認証機能を担当する authアプリ(authリポジトリの `docs/Setup.md`・`docs/RUNBOOK.md`)と共通の管理項目
+- 認証メールの文面(Email Templates)や送信まわりは、認証機能を担当する authアプリと共通の管理項目
 - legal-life自身は現在アプリからのメール送信を行わない(お問い合わせの受付・通知はserviceリポジトリ側、会員向け通知メール機能は削除済み)

@@ -52,7 +52,7 @@
 - **状況**：2026-09-14の包括ドキュメント監査（ラウンド4）で、`/account/delete`ページが「削除申請から30日後にすべてのデータが完全削除されます。この操作は取り消せません」とユーザーに明示的に約束している（`app/account/delete/page.tsx`）一方、実装（`lib/auth/profile.ts`の`setDeletionPending()`）は`profiles.deletion_pending`フラグと`scheduled_deletion`（30日後の日時）を立ててサインアウトするだけであることが判明した。この`scheduled_deletion`到来後に実際に`auth.users`・関連データを削除するpg_cronジョブ・Edge Function・APIルートはリポジトリ内に一切存在せず、`access_logs`（90日）・`chat_history`（180日）のような自動削除cronとは異なり、削除申請後もデータは無期限に残り続ける
 - **決定**：本ラウンドの監査では実装（削除実行の仕組みの新設）までは行わず、既知のギャップとして記録するに留める。理由：実際にユーザーデータを削除する仕組み（`supabase.auth.admin.deleteUser()`をservice_role権限で呼ぶ日次バッチ等）の追加は、削除範囲（どのテーブルまで消すか）・削除タイミング・監査ログの要否など製品側の判断を要する変更であり、ドキュメント監査の一存で実装すべきではないと判断した
 - **結果**：ユーザー（プロダクトオーナー）に本ギャップを明示的に報告し、対応要否の判断を仰ぐ。対応するまでは、`/account/delete`ページの文言が実態（データは削除されず保持され続ける）と一致していない状態が続く。GDPR的な「消去権」に相当する機能が名目上のみ存在し実効性を持たない点は、法的リスクとしても認識しておく必要がある
-- **追記（2026-09-15）**：アカウント削除機能自体を新設の`auth.saka2931.jp`アプリ（`sho29saka31/auth`リポジトリ）へ移設し、その一環として`scheduled_deletion`到来後に`auth.users`・関連データを実際に削除するpg_cronジョブ＋APIルートを新設した。本ページ（legal-lifeの`/account/delete`）は現在auth アプリへのリダイレクトのみとなり、本ギャップは解消済み
+- **追記（2026-09-15）**：アカウント削除機能自体を新設の`auth.saka2931.jp`アプリへ移設し、その一環として`scheduled_deletion`到来後に`auth.users`・関連データを実際に削除するpg_cronジョブ＋APIルートを新設した。本ページ（legal-lifeの`/account/delete`）は現在auth アプリへのリダイレクトのみとなり、本ギャップは解消済み
 
 ## ADR-009: コード監査（Round5）で発見したオープンリダイレクトの構造的リスク・公開INSERTテーブルの無制限書き込みを修正
 
@@ -67,14 +67,14 @@
 ## ADR-010: 認証・アカウント機能を `auth.saka2931.jp` に集約し、legal-lifeは転送のみにする（2026-09-16）
 
 - **状況**：Sporive・legal-lifeは同一のSupabase Authプロジェクト（`saka2931-service`）を共有している。CAPTCHA・OAuthのリダイレクト許可リストはプロジェクト単位の設定で、一方向けの設定変更がもう一方のログインを壊した
-- **決定**：ログイン・サインアップ・パスワード再設定・MFA・パスキー・端末管理・アクティビティ履歴・アカウント削除を authリポジトリに集約し、legal-lifeの `/account/*` 一式（`login` `signup` `profile` `security` `device` `activity` `delete` `logout` `privacy`）と関連コンポーネント・`lib/auth` の大半を削除した。`requireAuth()` は未ログインを `auth.saka2931.jp/login?return_to=...` へ転送するだけにした。表示名は auth の `/api/profile` 経由
+- **決定**：ログイン・サインアップ・パスワード再設定・MFA・パスキー・端末管理・アクティビティ履歴・アカウント削除を `auth.saka2931.jp` に集約し、legal-lifeの `/account/*` 一式（`login` `signup` `profile` `security` `device` `activity` `delete` `logout` `privacy`）と関連コンポーネント・`lib/auth` の大半を削除した。`requireAuth()` は未ログインを `auth.saka2931.jp/login?return_to=...` へ転送するだけにした。表示名は auth の `/api/profile` 経由
 - **残したもの**：アプリ固有データ（`profiles.photo_url` / `role`）、端末の登録・監視（`AuthSessionWatcher`）
-- **結果**：認証設定の影響範囲がauthアプリに限定された。代償として、legal-lifeのログイン可否がauthの可用性に依存する。詳細は authリポジトリの `docs/ADR.md`
+- **結果**：認証設定の影響範囲がauthアプリに限定された。代償として、legal-lifeのログイン可否がauthの可用性に依存する。
 - **未完了**：`legal_life.profiles.display_name` 列は2026-10-05に削除した（表示名の正はauthのみ）。旧機能のテーブル（`legal_life.sessions` / `activity_log` 等）も削除migrationは未発行
 
 ## ADR-011: 緊急メンテナンスはページ転送に加えてDB層（RLS）でも止める（2026-10-04）
 
-- **状況**：管理画面の緊急メンテナンスがmiddlewareの転送だけで、認証済みの利用者がブラウザからSupabaseへ直接アクセスするのを止められなかった
+- **状況**：緊急メンテナンスがmiddlewareの転送だけで、認証済みの利用者がブラウザからSupabaseへ直接アクセスするのを止められなかった
 - **決定**：`saka2931-service` に `maintenance_state` を置き、infraの`feature_flags`からトリガー+pg_netで同期（5分ごとの再同期cronで収束）。`legal_life` の全テーブルにRESTRICTIVEポリシー `maintenance_lockdown` を付け、anon/authenticatedを拒否する。管理者（`legal_life.is_admin()`）とservice_roleは復旧作業のため対象外
 - **フェイルオープン**：state行が無い・同期できない場合はロックしない（誤って全サービスを止めるほうが危険と判断。ユーザー確認済み）。解除の反映が最大5分遅れうる
 - **転送先の統一**：以前の `/error/503` へのrewriteをやめ、`/maintenance` の表示に統一（他アプリと同じ表示）。2026-10-05に、リダイレクト（最終的に200）をURLを変えないrewriteによる **HTTP 503＋`Retry-After: 600`** に変更した（外形監視が正常と誤判定していたため）。エラーページも標準配置（`not-found.tsx` / `error.tsx` / `global-error.tsx` / `maintenance/page.tsx`）に整理した

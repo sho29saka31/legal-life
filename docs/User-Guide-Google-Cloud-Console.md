@@ -2,7 +2,7 @@
 
 [User Guide](User-Guide.md) の一部。Google OAuth（Google One Tapログイン）の設定手順。
 
-> **現行（2026-10-04）**：Googleログイン・One Tapは **auth.saka2931.jp** が提供し、OAuthクライアントも auth 専用に新規作成したものを使う。legal-life側のGoogle設定は不要になった（環境変数 `NEXT_PUBLIC_GOOGLE_CLIENT_ID` も削除済み）。現行の手順は authリポジトリの `docs/Setup.md` §2。以下は legal-life 単独運用時の設定の記録で、新規に作る場合は参照しないこと。
+> **現行（2026-10-04）**：Googleログイン・One Tapは **auth.saka2931.jp** が提供し、OAuthクライアントも auth 専用に新規作成したものを使う。legal-life側のGoogle設定は不要になった（環境変数 `NEXT_PUBLIC_GOOGLE_CLIENT_ID` も削除済み）。以下は legal-life 単独運用時の設定の記録で、新規に作る場合は参照しないこと。
 
 ## 1. OAuth同意画面の設定
 

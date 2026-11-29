@@ -10,7 +10,7 @@ Vercelダッシュボードの Project Settings → Environment Variables で設
 | `GEMINI_API_KEY` | Gemini API(サーバー専用、`/api/chat`のみで参照) | ○ |
 | `NEXT_PUBLIC_GTM_CONTAINER_ID` | Google Tag ManagerのコンテナID。未設定時はGTM自体を読み込まない | ○ |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | GA4測定ID。Cookie拒否時の既存GA Cookie削除にのみ使用 | ○ |
-| `NEXT_PUBLIC_INFRA_SUPABASE_URL` | `saka2931-infra`(管理画面と共有)プロジェクトのURL。お知らせ・機能フラグ(緊急メンテナンス含む)の取得に使用 | ○ |
+| `NEXT_PUBLIC_INFRA_SUPABASE_URL` | `saka2931-infra`プロジェクトのURL。お知らせ・機能フラグ(緊急メンテナンス含む)の取得に使用 | ○ |
 | `NEXT_PUBLIC_INFRA_SUPABASE_ANON_KEY` | 同上のanonキー(読み取り専用) | ○ |
 
 ○ = 必須（コードが参照している変数は上表のみ）
@@ -20,7 +20,7 @@ Vercelダッシュボードの Project Settings → Environment Variables で設
 | サービス | プロジェクト/ID | 用途 |
 |---|---|---|
 | Supabase | `saka2931-service`(`legal_life`スキーマ、Sporive・authと共有) | アプリ本体データ(認証セッションはauthが発行) |
-| Supabase | `saka2931-infra`(管理画面/statusと共有、読み取り専用) | 機能フラグ・お知らせ |
+| Supabase | `saka2931-infra`(読み取り専用) | 機能フラグ・お知らせ |
 | Vercel | legal-lifeプロジェクト | ホスティング(`legal-life.saka2931.jp`) |
 | Vercel | authプロジェクト(`auth.saka2931.jp`) | ログイン・アカウント管理(legal-lifeから転送) |
 | Resend | `mail.saka2931.jp` | Supabase Authの認証メール(Custom SMTP。設定はauth側で管理。アプリからの送信は行わない) |
@@ -35,7 +35,7 @@ Vercelダッシュボードの Project Settings → Environment Variables で設
 
 ## Supabase Dashboard側で設定する項目（コードでは管理しない）
 
-Authentication系（Site URL / Redirect URLs / Providers / CAPTCHA / MFA / SMTP）は **authアプリのための設定** で、`saka2931-service` 共有のためlegal-life単独で変更しない（正は authリポジトリの `docs/Setup.md`）。legal-lifeが依存するのは次の項目。
+Authentication系（Site URL / Redirect URLs / Providers / CAPTCHA / MFA / SMTP）は **authアプリのための設定** で、`saka2931-service` 共有のためlegal-life単独で変更しない。legal-lifeが依存するのは次の項目。
 
 - Project Settings → Data API → Exposed schemas に `legal_life` と `auth_app`
 - Database → Cron Jobs（`access_logs` / `chat_history` の日次削除）
