@@ -2,6 +2,9 @@
 
 このセッションで把握している主要な変更履歴。日付が特定できないものは実施内容のみ記載。
 
+## 2026-11-29（チャットのレート制限のIP取得を修正）
+- Fix: `api/chat` のレート制限のキーを `x-vercel-forwarded-for`／`x-real-ip` から `cf-connecting-ip` に変更。Cloudflare上では前者を送信元が自由に付けられ、リクエストごとに違う値を送るだけで制限をすり抜けられた
+
 ## 2026-11-14（依存関係の更新）
 - Chore: 依存関係を更新（@supabase/supabase-js 2.118.0→2.119.0、@vercel/speed-insights 2.0.0→2.1.0、marked 18.1.2→18.2.0、next 16.4.3→16.4.6、sanitize-html 2.18.1→2.18.2、@tailwindcss/postcss 4.3.3→4.3.5、eslint 10.13.0→10.14.0、eslint-config-next 16.4.3→16.4.6、postcss 8.5.31→8.5.32、tailwindcss 4.3.3→4.3.5）。型チェック・lint・ビルドは更新前と同じ結果
 
