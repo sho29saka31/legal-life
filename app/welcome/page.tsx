@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ComponentType, SVGProps } from "react";
 import { requireAuth } from "@/lib/auth/requireAuth";
-import { getProfile, type Profile } from "@/lib/auth/profile";
+import { getDisplayName } from "@/lib/auth/profile";
 import { IconCheck, IconChat, IconBook, IconSearch, IconNewspaper } from "@/components/icons";
 import PopupLink from "@/components/PopupLink";
 
@@ -18,13 +18,13 @@ const FEATURES: { href: string | null; icon: ComponentType<SVGProps<SVGSVGElemen
 ];
 
 export default function WelcomePage() {
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [displayName, setDisplayName] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
     (async () => {
-      const u = await requireAuth();
-      setProfile(await getProfile(u.id));
+      await requireAuth();
+      setDisplayName(await getDisplayName());
       setChecked(true);
     })();
   }, []);
@@ -50,7 +50,7 @@ export default function WelcomePage() {
           <IconCheck className="w-8 h-8 text-[#27ae60]" />
         </div>
         <h1 className="text-2xl font-bold mb-2">
-          {profile?.display_name ? `${profile.display_name} 様、` : ""}メールアドレスの確認が完了しました
+          {displayName ? `${displayName} 様、` : ""}メールアドレスの確認が完了しました
         </h1>
         <p className="text-sm text-gray-500">legal&life へようこそ。さっそく以下の機能をご利用いただけます。</p>
       </div>

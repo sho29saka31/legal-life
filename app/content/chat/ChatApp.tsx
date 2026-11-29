@@ -51,14 +51,14 @@ export default function ChatApp() {
       }
     };
 
-    const loadFromSupabase = async (_uid: string, requestId: number) => {
+    const loadFromSupabase = async (requestId: number) => {
       const res = await fetch("/api/chat-history", { credentials: "include", cache: "no-store" }).catch(() => null);
       const data = res?.ok ? ((await res.json()) as ChatItem[]) : [];
       if (authRequestIdRef.current !== requestId) return; // superseded by a newer auth state change
       setHistory(data);
     };
 
-    const migrateLocalToSupabase = async (uid: string) => {
+    const migrateLocalToSupabase = async () => {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       let local: ChatItem[];
@@ -89,9 +89,9 @@ export default function ChatApp() {
       const requestId = ++authRequestIdRef.current;
       setUserId(uid);
       if (uid) {
-        await migrateLocalToSupabase(uid);
+        await migrateLocalToSupabase();
         if (authRequestIdRef.current !== requestId) return; // superseded while migrating
-        await loadFromSupabase(uid, requestId);
+        await loadFromSupabase(requestId);
       } else {
         loadFromLocal();
       }
