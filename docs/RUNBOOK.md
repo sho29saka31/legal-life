@@ -40,32 +40,32 @@ where pubname = 'supabase_realtime' and tablename = 'sessions';
 
 ## お知らせが表示されない・更新されない
 
-- `/info`・`/info/details/[id]`は`saka2931-infra`プロジェクトの`service_announcements`をanonキーで参照する。表示されない場合は、まず管理画面で該当お知らせが「公開」状態になっているか確認する
+- `/info`・`/info/details/[id]`は`saka2931-infra`プロジェクトの`service_announcements`をanonキーで参照する。表示されない場合は、まず該当お知らせが「公開」状態になっているか確認する
 - `NEXT_PUBLIC_INFRA_SUPABASE_URL`/`NEXT_PUBLIC_INFRA_SUPABASE_ANON_KEY`が正しく設定されているか確認
 
 ## 認証メール（パスワードリセット等）が届かない
 
-- Supabase **Authentication → Emails → SMTP Settings** のCustom SMTP（Resend）設定を確認（[User Guide Pending Actions](User-Guide-Pending-Actions.md) §1-2参照）。認証メール（パスワード再設定等）の送信元・テンプレートは auth の設定で、authリポジトリの `docs/RUNBOOK.md` も参照
+- Supabase **Authentication → Emails → SMTP Settings** のCustom SMTP（Resend）設定を確認（[User Guide Pending Actions](User-Guide-Pending-Actions.md) §1-2参照）。認証メール（パスワード再設定等）の送信元・テンプレートは auth の設定
 - `mail.saka2931.jp`のSPF/DKIM/DMARCがResend側で検証済みか確認
 - Custom SMTP（Resend）は設定済み。送信が429で失敗する場合は、Supabaseの Authentication → Rate Limits の「メール送信」上限（未調整の可能性）と、Resend側の送信上限を確認する
 - 送信者名（Sender name）は `auth` に統一している。違う名前で届く場合はSMTP Settingsを確認する
 
 ## 機能フラグで一時停止したい
 
-- 対象は `saka2931-infra` の `feature_flags`（`service='legal_life'`）。コードが参照するキーは `emergency_maintenance`・`ai_chat`（`lib/feature-flags.ts`）。管理画面の `/admin/features` から該当フラグをOFFにする
+- 対象は `saka2931-infra` の `feature_flags`（`service='legal_life'`）。コードが参照するキーは `emergency_maintenance`・`ai_chat`（`lib/feature-flags.ts`）。該当フラグをOFFにする
 - `ai_chat` をOFFにすると `/api/chat` が503（案内メッセージ）を返す
 - フラグ取得に失敗した場合は「有効」がデフォルト（`saka2931-infra` 側の障害で誤って機能が止まらないフェイルオープン設計）
 
 ## 緊急にサイト全体を止めたい（緊急メンテナンス）
 
-- 管理画面 の `/admin/features` で legal-life の `emergency_maintenance` をONにする。コード変更・デプロイ不要
+- legal-life の `emergency_maintenance` をONにする。コード変更・デプロイ不要
 - 効果：①`middleware.ts` が全ページ（静的アセット・`/api`・`/admin`・`/maintenance`・`robots.txt`・`sitemap.xml` を除く）について `/maintenance` の画面をURLを変えずに **HTTP 503（`Retry-After: 600`）** で返す（rewrite） ②`saka2931-service` のRLS（`maintenance_lockdown`）が `legal_life` の全テーブルで anon/authenticated を拒否（管理者とservice_roleは対象外）
-- 同期：管理画面 → infra の `feature_flags` → トリガー+pg_net → `auth_app.maintenance_state`（`service='legal_life'`）。失敗しても5分ごとの再同期cronで収束する。解除後に画面は戻ったのにデータが拒否される場合は、`select * from auth_app.maintenance_state;` で `active` を確認（最大5分）
+- 同期：infra の `feature_flags` → トリガー+pg_net → `auth_app.maintenance_state`（`service='legal_life'`）。失敗しても5分ごとの再同期cronで収束する。解除後に画面は戻ったのにデータが拒否される場合は、`select * from auth_app.maintenance_state;` で `active` を確認（最大5分）
 - 取得失敗時は「止めない」側（フェイルオープン）。新しいテーブルを追加したときは `maintenance_lockdown` ポリシーを付ける（付け忘れるとそのテーブルだけロック対象外）
 
 ## ログインできない・ログイン画面に飛ばされ続ける
 
-ログイン・登録・MFA・パスキー・パスワード再設定は **auth.saka2931.jp** の機能。まず authリポジトリの `docs/RUNBOOK.md` を参照する。legal-life側で確認すること：
+ログイン・登録・MFA・パスキー・パスワード再設定は **auth.saka2931.jp** の機能。legal-life側で確認すること：
 
 1. `/welcome` など要ログインページを未ログインで開くと `https://auth.saka2931.jp/login?return_to=...` へ転送されるか（`lib/auth/requireAuth.ts`）
 2. ログイン後に戻ってきても再度転送される → `.saka2931.jp` スコープのCookieをlegal-lifeが読めていない。Supabase URL/anon keyが `saka2931-service` を指しているか、ブラウザがCookieを拒否していないか
@@ -94,7 +94,7 @@ where pubname = 'supabase_realtime' and tablename = 'sessions';
 
 ## アカウント削除を申請したユーザーのデータが30日経過後も残っている
 
-アカウント削除は **auth** が担当する（申請も実削除も）。`auth_app.user_profiles` の `deletion_pending` / `scheduled_deletion` を見て、毎日19:00 UTCの `pg_cron` ジョブ（`auth-finalize-deletions`）が `auth.admin.deleteUser()` で `auth.users` を削除し、`ON DELETE CASCADE` で関連行（legal-lifeの `profiles` を含む）が連動して消える。確認と対処は authリポジトリの `docs/RUNBOOK.md`「アカウント削除関連」を参照。
+アカウント削除は **auth** が担当する（申請も実削除も）。`auth_app.user_profiles` の `deletion_pending` / `scheduled_deletion` を見て、毎日19:00 UTCの `pg_cron` ジョブ（`auth-finalize-deletions`）が `auth.admin.deleteUser()` で `auth.users` を削除し、`ON DELETE CASCADE` で関連行（legal-lifeの `profiles` を含む）が連動して消える。
 
 > 履歴：2026-09-14の監査で「削除予約はできるが実削除の仕組みが無い」ギャップが見つかり、2026-09-15にauthへ機能を移設して解消した（[ADR](ADR.md) ADR-008）。
 
@@ -113,4 +113,4 @@ where pubname = 'supabase_realtime' and tablename = 'sessions';
 1. 法令検索：e-Gov法令API（デジタル庁が提供する公開API）自体の障害・レート制限の可能性がある。`lib/lawSearch.ts`はAPIキー不要で直接エンドポイントを叩く実装のため、e-Gov側の障害情報は自前では確認できない（デジタル庁のお知らせ等を確認する）
 2. AIチャット：`GEMINI_API_KEY`がVercel環境変数に正しく設定されているか確認する
 3. AIチャットには1分間に10回のレート制限（`app/api/chat/route.ts`）があるため、短時間の連続失敗はこの制限に達している可能性がある
-4. 機能フラグ`ai_chat`がOFFになっていないか、管理画面で確認する
+4. 機能フラグ`ai_chat`がOFFになっていないか確認する

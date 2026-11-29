@@ -24,7 +24,7 @@ This repository provides the source code, but reuse, copying, modification, and 
 | AIチャット | `/content/chat` | 正式公開前。Gemini APIを利用（サーバー側 `/api/chat` 経由のみ。APIキーは露出しない） |
 | 法令学習 | `/content/study` | 正式公開前 |
 | ニュース | `/content/news` | 正式公開前 |
-| お知らせ | `/info` `/info/details/[id]` | 公開中。管理画面から配信、ヘッダーバナーにも表示 |
+| お知らせ | `/info` `/info/details/[id]` | 公開中。ヘッダーバナーにも表示 |
 | サイト概要・FAQ・沿革 | `/info/about` `/info/faq` `/info/history` | 公開中（沿革は非公開） |
 | ウェルカム | `/welcome` | 要ログイン（初回ログイン後の案内） |
 
@@ -32,14 +32,13 @@ This repository provides the source code, but reuse, copying, modification, and 
 
 ### アカウント機能について
 
-**ログイン・新規登録・パスワード再設定・多要素認証（TOTP）・パスキー・ログイン端末の管理・アクティビティ履歴・アカウント削除は、すべて `auth.saka2931.jp`（[authリポジトリ](https://github.com/sho29saka31)）が提供します。** legal-life自身にはアカウント画面がなく、未ログインで要ログインページを開くと `auth.saka2931.jp/login?return_to=<元のURL>` へ転送され、認証後に戻ります。ヘッダーの「アカウント」も auth の `/account` へのリンクです。
+**ログイン・新規登録・パスワード再設定・多要素認証（TOTP）・パスキー・ログイン端末の管理・アクティビティ履歴・アカウント削除は、すべて `auth.saka2931.jp` が提供します。** legal-life自身にはアカウント画面がなく、未ログインで要ログインページを開くと `auth.saka2931.jp/login?return_to=<元のURL>` へ転送され、認証後に戻ります。ヘッダーの「アカウント」も auth の `/account` へのリンクです。
 
 ## saka2931.jpドメインとの連携
 
 | 連携先 | 内容 |
 |---|---|
-| [auth](https://github.com/sho29saka31) | 認証・アカウント管理。`.saka2931.jp` スコープのCookieでセッションを共有（SSO）。表示名は `GET/PATCH /api/profile` 経由 |
-| [管理画面](https://github.com/sho29saka31) | 機能フラグ・緊急メンテナンス・お知らせの管理画面 |
+| `auth.saka2931.jp` | 認証・アカウント管理。`.saka2931.jp` スコープのCookieでセッションを共有（SSO）。表示名は `GET/PATCH /api/profile` 経由 |
 | `saka2931-infra`（Supabase） | `service_announcements`・`feature_flags` を読み取り専用（anonキー）で参照 |
 | [service](https://github.com/sho29saka31/saka2931-service) | プライバシーポリシー・利用規約・Cookie・免責・お問い合わせ（`/law/*` と `/info/contact` はそちらへリダイレクト） |
 | [status](https://github.com/sho29saka31/saka2931-status) | 稼働状況の公開ページ（500・メンテナンス画面からリンク） |
@@ -47,7 +46,7 @@ This repository provides the source code, but reuse, copying, modification, and 
 
 ## 運用の仕組み
 
-- **緊急メンテナンス**：管理画面で有効化すると、全ページ（静的アセット・API・管理画面を除く）について、URLを変えずに `/maintenance` の画面が HTTP 503（`Retry-After: 600`）で返され、稼働状況ページにも自動で反映される。DB側もRLS（`maintenance_lockdown`）で anon/authenticated の直接アクセスを拒否する。管理者とservice_roleは対象外。取得失敗時は止めない（フェイルオープン）
+- **緊急メンテナンス**：有効化すると、全ページ（静的アセット・API・管理画面を除く）について、URLを変えずに `/maintenance` の画面が HTTP 503（`Retry-After: 600`）で返され、稼働状況ページにも自動で反映される。DB側もRLS（`maintenance_lockdown`）で anon/authenticated の直接アクセスを拒否する。管理者とservice_roleは対象外。取得失敗時は止めない（フェイルオープン）
 - **機能フラグ**：`ai_chat` をOFFにすると `/api/chat` が503を返す
 - **データ保持**：`access_logs` は90日、`chat_history` は180日でpg_cronが日次削除。未ログイン時のチャット履歴はブラウザのlocalStorageのみ
 - **エラー画面**：404・500・メンテナンスの専用画面（500とメンテナンスには稼働状況ページへのリンク）

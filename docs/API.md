@@ -30,7 +30,7 @@ Gemini APIを利用した法令に関する対話機能のサーバー側エン�
 
 ## お知らせ（読み取り専用、外部プロジェクト参照）
 
-`/info`・`/info/details/[id]`・ヘッダーバナーは `saka2931-infra` の `service_announcements` テーブルを anon キーで読み取り、動的にレンダリングする（`lib/announcements.ts`）。本文は `sanitize-html` でサニタイズして表示する。書き込みは 管理画面 の管理画面からのみで、legal-life側にAPIは存在しない。
+`/info`・`/info/details/[id]`・ヘッダーバナーは `saka2931-infra` の `service_announcements` テーブルを anon キーで読み取り、動的にレンダリングする（`lib/announcements.ts`）。本文は `sanitize-html` でサニタイズして表示する。legal-life側に書き込み用のAPIは存在しない。
 
 ## お問い合わせ
 
@@ -44,4 +44,4 @@ legal-life自体にはお問い合わせ用APIを持たない。`service.saka293
 - `profiles`（`photo_url` / `role`）のみlegal-life自身がDBから読む
 - 端末管理：ブラウザが `auth_app.sessions` に自端末を upsert・監視（`AuthSessionWatcher`。RLSで本人の行のみ）
 
-専用のカスタム認証APIは持たず、Supabase Auth標準のクライアントSDKとauthアプリの仕様に従う（authリポジトリの `docs/API.md`）。
+専用のカスタム認証APIは持たず、Supabase Auth標準のクライアントSDKとauthアプリの仕様に従う。

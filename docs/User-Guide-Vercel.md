@@ -37,4 +37,4 @@ Import画面（または作成後の **Settings → Environment Variables**）�
 ## トラブルシューティング
 
 - **デプロイは成功するが画面が真っ白・エラーになる**：環境変数の設定漏れが多い。`NEXT_PUBLIC_`接頭辞の変数は追加後に必ずRedeployが必要
-- **プレビューデプロイでSupabase認証が失敗する**：Supabaseの`Authentication → URL Configuration`はauthアプリ用の設定（authリポジトリの `docs/Setup.md`）。プロジェクトを共有しているため、legal-life単独で変更しない。認証はauthアプリで行われるため、プレビューでのログイン確認は本番のauthに戻る点に注意（`return_to` の許可オリジンは本番ドメインのみ）
+- **プレビューデプロイでSupabase認証が失敗する**：Supabaseの`Authentication → URL Configuration`はauthアプリ用の設定。プロジェクトを共有しているため、legal-life単独で変更しない。認証はauthアプリで行われるため、プレビューでのログイン確認は本番のauthに戻る点に注意（`return_to` の許可オリジンは本番ドメインのみ）

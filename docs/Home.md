@@ -4,7 +4,7 @@
 
 リポジトリの [README](../README.md) に収まらない詳細ドキュメントをここにまとめている。リポジトリの非公開化に伴い、Wikiで管理していたページ群をそのまま `docs/` に取り込んだ（[ADR](ADR.md) ADR-012）。ページ名はWiki時代と同じ。
 
-> **現行仕様の見方**：ログイン・アカウント関連は `auth.saka2931.jp`（authリポジトリ）に移管済み。以降の変更は [CHANGELOG](CHANGELOG.md) が最新、実装済みの現在の姿は [Architecture](ARCHITECTURE.md)。
+> **現行仕様の見方**：ログイン・アカウント関連は `auth.saka2931.jp` に移管済み。以降の変更は [CHANGELOG](CHANGELOG.md) が最新、実装済みの現在の姿は [Architecture](ARCHITECTURE.md)。
 
 ## 目的別ガイド
 
@@ -37,4 +37,4 @@
 ## 更新の作法
 
 - 仕様・構成を変えたら該当ページを更新し、**必ず [CHANGELOG](CHANGELOG.md) に追記**する。設計判断を伴うなら [ADR](ADR.md) にも追記する
-- 他リポジトリ（auth / 管理画面 / Sporive）に影響する変更は、そちらの `docs/` も確認する
+- 他リポジトリに影響する変更は、そちらの `docs/` も確認する

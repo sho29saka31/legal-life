@@ -2,9 +2,9 @@ import sanitizeHtml from "sanitize-html";
 import { Marked } from "marked";
 
 /**
- * お知らせ本文(service_announcements.body)は管理コンソール(管理画面)からのみ
+ * お知らせ本文(service_announcements.body)は管理コンソールからのみ
  * 書き込まれる想定(RLSでanon/authenticatedへの書き込み権限は付与していない)
- * だが、管理画面側の認可が突破された場合の多層防御として、表示前に必ず
+ * だが、管理コンソール側の認可が突破された場合の多層防御として、表示前に必ず
  * サニタイズする(コード監査で発見: 無サニタイズでdangerouslySetInnerHTML
  * していたため、管理コンソール乗っ取り時に*.saka2931.jp上の格納型XSSに
  * つながり得た)。
@@ -54,7 +54,7 @@ export function sanitizeAnnouncementHtml(html: string): string {
   });
 }
 
-// お知らせ本文は管理画面でMarkdownで書く。旧サイトのCSSが当たる形に寄せる:
+// お知らせ本文はMarkdownで書く。旧サイトのCSSが当たる形に寄せる:
 // 見出しはすべてh3、引用(>)は囲み(section)、改行はbrにする。
 // 引用の先頭に [!IMPORTANT](赤)・[!WARNING](黄)・[!TIP](水色) を書くと囲みの種類が変わる。
 // 画像は ![代替テキスト](URL "ラベル") で、ラベル付きで並べて表示される。

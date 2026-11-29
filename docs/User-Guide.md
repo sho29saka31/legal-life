@@ -2,7 +2,7 @@
 
 このページは、コード側の対応だけでは完結せず、**ユーザー様ご自身の操作が必要な項目**をまとめたものです。Supabase・Vercel・Cloudflare・Google関連のダッシュボード設定など、AIエージェントからは実行できない（または実行すべきでない）作業が対象です。
 
-> **認証関連の設定は authアプリ側で管理している**（2026-09-16〜）。Supabase Authの Site URL / Redirect URLs・Googleログイン・Turnstile（CAPTCHA）・認証メールの設定は legal-life ではなく **authリポジトリの `docs/Setup.md`** が正。このガイドの該当箇所は、authアプリ用の設定として読み替える。
+> **認証関連の設定は authアプリ側で管理している**（2026-09-16〜）。Supabase Authの Site URL / Redirect URLs・Googleログイン・Turnstile（CAPTCHA）・認証メールの設定は legal-life ではなく **authアプリ側の設定** が正。このガイドの該当箇所は、authアプリ用の設定として読み替える。
 
 以下のページに分割しています。
 

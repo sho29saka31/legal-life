@@ -4,7 +4,7 @@
 
 ## 2-1. Cloudflare Turnstile(CAPTCHA)の有効化
 
-> **現行**：CAPTCHAはログインを担当する **authアプリ** の機能で、`auth.saka2931.jp` 専用のTurnstileサイトを使う(legal-lifeの環境変数 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` は削除済み)。設定手順は authリポジトリの `docs/Setup.md` §3。Secret KeyはSupabaseダッシュボードの Authentication → Bot and Abuse Protection(CAPTCHA)に設定する。
+> **現行**：CAPTCHAはログインを担当する **authアプリ** の機能で、`auth.saka2931.jp` 専用のTurnstileサイトを使う(legal-lifeの環境変数 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` は削除済み)。Secret KeyはSupabaseダッシュボードの Authentication → Bot and Abuse Protection(CAPTCHA)に設定する。
 
 ## 2-2. 漏洩パスワード保護（利用不可）
 
