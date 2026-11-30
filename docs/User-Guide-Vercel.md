@@ -2,6 +2,8 @@
 
 [User Guide](User-Guide.md) の一部。Vercelプロジェクトの作成・環境変数設定・ドメイン接続。
 
+> **旧ホスティングの記録**：2026-11 にホスティングを Cloudflare Workers へ移行したため、このページは現在の手順ではない（現在は [Deployment](DEPLOYMENT.md)・[Environment](ENVIRONMENT.md) を参照）。`@vercel/analytics`・`@vercel/speed-insights` も現在は依存に含まれていない。
+
 ## 1. プロジェクトのImport
 
 1. https://vercel.com/ でアカウントを作成（GitHubアカウントでのサインインを推奨）

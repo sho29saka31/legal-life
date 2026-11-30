@@ -6,12 +6,12 @@
 
 GTM経由でGA4を計測する方式を採用しています。コード側の対応(Consent Mode v2、Cookie同意連動)は完了していますが、GTM管理画面側の設定状況は未確認です。
 
-1. [Google Tag Manager](https://tagmanager.google.com/)で新規コンテナを作成(プラットフォーム: ウェブ)し、コンテナID(`GTM-XXXXXXX`)を`NEXT_PUBLIC_GTM_CONTAINER_ID`としてVercelに設定
+1. [Google Tag Manager](https://tagmanager.google.com/)で新規コンテナを作成(プラットフォーム: ウェブ)し、コンテナID(`GTM-XXXXXXX`)を`NEXT_PUBLIC_GTM_CONTAINER_ID`としてビルド環境に設定(ビルド時に埋め込まれる。[Environment](ENVIRONMENT.md))
 2. GTM内で「タグ」→ 新規作成 → タグの種類「Google アナリティクス: GA4 設定」を選択し、測定ID(`G-...`)を入力
 3. トリガーは「All Pages」を選択
 4. 「詳細設定」→「同意設定」で、「追加の同意事項を確認する」を有効化し、`analytics_storage`を要求するタグとして設定(これによりConsent Mode経由でユーザーが同意するまでこのタグは発火しません)
 5. 公開(Submit)して、GTMのプレビューモードでタグが発火することを確認
-6. GA4側の測定IDを`NEXT_PUBLIC_GA_MEASUREMENT_ID`としてもVercelに設定(Cookie拒否時の削除ロジックで使用)
+6. GA4側の測定IDを`NEXT_PUBLIC_GA_MEASUREMENT_ID`としてもビルド環境に設定(Cookie拒否時の削除ロジックで使用)
 
 ## 1-2. Supabase: Custom SMTP(Resend)の設定（設定済み）
 
