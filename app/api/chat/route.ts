@@ -20,14 +20,11 @@ const requestTimestamps = new Map<string, number[]>();
 let cleanupCounter = 0;
 
 function getClientIp(req: NextRequest): string {
-  // x-vercel-forwarded-forはVercelのエッジ層がクライアント接続元IPを基に
-  // 設定する値で、リクエスト送信元からは上書きできない。一方x-forwarded-for
-  // の先頭要素はクライアントが自由な値を付与できるため、これをキーに
-  // レート制限するとリクエストごとにランダムなIPを送るだけで上限が
-  // 無効化できてしまっていた(コード監査で発見)。
-  const vercelForwardedFor = req.headers.get("x-vercel-forwarded-for");
-  if (vercelForwardedFor) return vercelForwardedFor.split(",")[0].trim();
-  return req.headers.get("x-real-ip") || "unknown";
+  // cf-connecting-ipはCloudflareがクライアントの接続元IPを基に設定する値で、
+  // リクエスト送信元からは上書きできない。x-vercel-forwarded-forやx-forwarded-for
+  // はCloudflare上では送信元が自由な値を付与できるため、これをキーにすると
+  // リクエストごとに違う値を送るだけで上限が無効化できてしまう。
+  return req.headers.get("cf-connecting-ip") || "unknown";
 }
 
 function isRateLimited(ip: string): boolean {
