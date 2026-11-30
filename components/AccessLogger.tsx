@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { fetchLocation, parseUA, type LocationInfo } from "@/lib/browserInfo";
+import { parseUA } from "@/lib/browserInfo";
 
 // 独自アクセスログ収集。access_logsテーブルにページビュー・スクロール・滞在時間・クリックを記録する。
 // 90日以上前のデータの削除はクライアントには書き込み権限がないため、Supabase側のスケジュールジョブで行う。
@@ -19,14 +19,6 @@ function getVisitorInfo() {
   return { isNewVisitor, isNewSession };
 }
 
-// IPジオロケーションは訪問者が変わらない限り変化しないため、ページ遷移のたびに
-// 外部APIへ問い合わせるのは無駄。セッション中に最初の1回だけ取得してキャッシュする。
-let cachedLocation: Promise<LocationInfo> | null = null;
-function getLocationOnce() {
-  if (!cachedLocation) cachedLocation = fetchLocation();
-  return cachedLocation;
-}
-
 export default function AccessLogger() {
   // App RouterはLinkでの画面遷移時にこのコンポーネントを再マウントしないため、
   // pathnameをuseEffectの依存配列に含めて画面遷移のたびにeffectを再実行しないと、
@@ -36,7 +28,6 @@ export default function AccessLogger() {
   const pathname = usePathname();
 
   useEffect(() => {
-    let cancelled = false;
     // async IIFE内でaddEventListenerしたリスナーの解除関数をここに集める。
     // asyncクロージャの中で直接 `return () => {...}` しても、それはこの即時関数の
     // Promiseの解決値になるだけでuseEffectのクリーンアップとしては使われず、
@@ -50,8 +41,6 @@ export default function AccessLogger() {
     (async () => {
       const session = getVisitorInfo();
       const ua = parseUA();
-      const loc = await getLocationOnce();
-      if (cancelled) return;
 
       const logEvent = (type: string, extra: Record<string, string | number | boolean | null> = {}) => {
         void fetch("/api/access-log", {
@@ -67,9 +56,10 @@ export default function AccessLogger() {
             screen: `${window.innerWidth}x${window.innerHeight}`,
             lang: navigator.language,
             theme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
-            country: loc.country,
-            region: loc.region,
-            city: loc.city,
+            // 位置情報(IPジオロケーション)の取得は停止済み(プライバシーポリシーへの開示漏れのため)
+            country: "不明",
+            region: "不明",
+            city: "不明",
             extra,
           }),
         }).catch(() => {});
@@ -130,12 +120,9 @@ export default function AccessLogger() {
         { sel: ".chat-send-btn", label: "chat_send" },
         { sel: "#clearAllButton", label: "chat_clear" },
         { sel: "#searchButton", label: "law_search" },
-        { sel: ".siteindex_btn_link", label: "top_cta" },
         { sel: ".hamberger-btn", label: "menu_open" },
         { sel: "#cookie-accept", label: "cookie_accept" },
         { sel: "#cookie-reject", label: "cookie_reject" },
-        { sel: "#auth-google-btn", label: "login_google" },
-        { sel: "#auth-submit-btn", label: "login_email" },
         { sel: ".lawapi-view-button", label: "law_detail_open" },
       ];
       const onClick = (e: MouseEvent) => {
@@ -153,7 +140,6 @@ export default function AccessLogger() {
     })();
 
     return () => {
-      cancelled = true;
       // ページ遷移(pathname変更によるeffect再実行)またはアンマウント時に、
       // そのページでの滞在時間を確定して送信する。
       flushEngagement();

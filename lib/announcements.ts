@@ -53,31 +53,6 @@ export async function getAnnouncements(): Promise<Announcement[]> {
   }));
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** IDで1件取得する。IDの形式が不正・非公開・表示先外なら null(旧URLのスラッグも、ここでnullになり404) */
-export async function getAnnouncementById(id: string): Promise<Announcement | null> {
-  if (!UUID_RE.test(id)) return null;
-  const data = (
-    await asInfraAnon(
-      (sql) => sql<{ id: string; title: string; body: string; level: string; date_label: string | null; published_at: string; show_in_bar: boolean }[]>`
-        select id, title, body, level, date_label, to_jsonb(published_at) #>> '{}' as published_at, show_in_bar
-        from public.service_announcements where 'legal_life' = any(services) and id = ${id} and is_active`,
-    )
-  )[0];
-  if (!data) return null;
-
-  return {
-    id: data.id,
-    title: data.title,
-    dateLabel: data.date_label || formatDateLabel(data.published_at),
-    publishedAt: data.published_at,
-    bodyHtml: renderAnnouncementBody(data.body),
-    level: data.level as Announcement["level"],
-    showInBar: data.show_in_bar,
-  };
-}
-
 /**
  * ヘッダー直下に常時表示する重要なお知らせを新しい順に取得する。
  * 管理画面で「通知バーに表示する」を有効にしたお知らせのみが対象

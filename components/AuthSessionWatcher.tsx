@@ -32,7 +32,7 @@ async function registerSession(): Promise<boolean> {
   }
 }
 
-async function signOutAndRedirect(sid: string): Promise<void> {
+function signOutAndRedirect(): void {
   localStorage.removeItem(SESSION_KEY);
   // auth 側で、この端末のセッションは既に失効している。ログイン画面へ戻す
   window.location.replace("https://auth.saka2931.jp/login");
@@ -49,7 +49,7 @@ export default function AuthSessionWatcher() {
       timer = setInterval(async () => {
         const res = await fetch(`/api/auth-session?sid=${encodeURIComponent(sid)}`, { credentials: "include", cache: "no-store" }).catch(() => null);
         if (cancelled || !res?.ok) return;
-        if (((await res.json()) as { should_logout: boolean }).should_logout) void signOutAndRedirect(sid);
+        if (((await res.json()) as { should_logout: boolean }).should_logout) signOutAndRedirect();
       }, POLL_INTERVAL_MS);
     })();
     return () => {
