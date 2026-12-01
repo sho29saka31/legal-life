@@ -28,9 +28,18 @@ async function run<T>(cs: string, role: Role | "infra_anon", userId: string | nu
   try {
     const exec = async (tx: postgres.TransactionSql) => {
       const claims = userId ? JSON.stringify({ sub: userId, role }) : "";
-      await tx`select set_config('request.jwt.claims', ${claims}, true)`;
-      await tx.unsafe(`set local role ${role === "infra_anon" ? "anon" : role}`);
-      return fn(tx);
+      // 権限の設定と最初の問い合わせを、返事を待たずに続けて送る(往復を減らす)。
+      // 同じ接続・同じトランザクションの中なので、設定が先に効く順番は変わらない。
+      const setup = tx`select set_config('request.jwt.claims', ${claims}, true), set_config('role', ${role === "infra_anon" ? "anon" : role}, true)`.execute();
+      setup.catch(() => {}); // 失敗は下の await で受け取る
+      try {
+        const result = await fn(tx);
+        await setup;
+        return result;
+      } catch (e) {
+        await setup; // 設定の失敗を先に知らせる
+        throw e;
+      }
     };
     return (readOnly ? await sql.begin("read only", exec) : await sql.begin(exec)) as T;
   } finally {
