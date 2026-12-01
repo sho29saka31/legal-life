@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { BIZ_UDGothic } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AccessLogger from "@/components/AccessLogger";
@@ -11,10 +11,14 @@ import { getImportantAnnouncements } from "@/lib/announcements";
 import "./globals.css";
 import AgeNotice from "@/components/AgeNotice";
 
-// 元リポジトリの BIZUDGothic-Bold.woff2 は拡張子のみwoff2で実体が壊れたフォントデータのため
-// (README記載の「Apple OSでフォントが正常に読み込まれない」不具合の原因と推測される)、ttfのみを使用する。
-const bizUDGothic = localFont({
-  src: [{ path: "../public/assets/fonts/BIZUDGothic-Bold.ttf", weight: "700", style: "normal" }],
+// 以前は 4.5MB の ttf を丸ごと配信していたため、初回表示が重かった。
+// Google Fonts 版をビルド時に自サイトへ取り込み(表示のときに Google へは通信しない)、文字の範囲ごとに分割した woff2 を
+// ページで使う文字の分だけ読み込ませる。日本語フォントは事前読み込み(preload)できないため false にする。
+// 見た目を変えないよう、これまでどおり太字(700)だけを使う。
+const bizUDGothic = BIZ_UDGothic({
+  weight: "700",
+  subsets: ["latin"],
+  preload: false,
   variable: "--font-biz-ud-gothic",
   display: "swap",
 });

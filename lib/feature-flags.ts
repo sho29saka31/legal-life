@@ -1,4 +1,5 @@
 import { asInfraAnon } from "@/lib/server/db";
+import { cachedMaintenanceFlag } from "@/lib/maintenance-flag";
 
 /**
  * 機能フラグ。saka2931-infra（管理画面が書き込む）の feature_flags
@@ -51,16 +52,15 @@ export async function getFeatureFlag(key: FeatureFlagKey): Promise<boolean> {
  * 緊急メンテナンスモードが有効かどうか。
  * 未取得時は「無効」を既定値とする（他フラグと異なり、この値だけは
  * フェイルオープンにすると誤って全サイトを止めてしまうため）。
- * middleware(Edge Runtime)から全リクエストで呼ばれるため、取得失敗時に
- * 例外を投げずサイト全体を止めないようにする。
+ * proxy から全リクエストで呼ばれるため、取得失敗時に例外を投げずサイト全体を止めないようにする。
+ * 結果は1分間使い回す(切り替えの反映は最大およそ2分遅れる)。
  */
 export async function isEmergencyMaintenanceActive(): Promise<boolean> {
-  try {
+  // 1分キャッシュ → KV → DB の順に読む(lib/maintenance-flag.ts)
+  return cachedMaintenanceFlag("legal_life", async () => {
     const rows = await asInfraAnon(
       (sql) => sql<{ enabled: boolean }[]>`select enabled from public.feature_flags where service = 'legal_life' and key = 'emergency_maintenance' limit 1`,
     );
     return rows[0]?.enabled ?? false;
-  } catch {
-    return false;
-  }
+  });
 }

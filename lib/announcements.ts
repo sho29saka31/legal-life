@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { asInfraAnon } from "@/lib/server/db";
 import { renderAnnouncementBody } from "@/lib/sanitizeHtml";
 
@@ -27,12 +28,24 @@ function formatDateLabel(publishedAt: string): string {
   return `公開日: ${formatSimpleDate(publishedAt)}`;
 }
 
+// 取得結果は同じ実行環境(isolate)で60秒だけ使い回す(以前の「60秒ごとに再検証」と同じ鮮度)。
+// さらに同じリクエストの中(レイアウトとページ)では、React の cache で1回にまとめる。
+const MEMO_MS = 60_000;
+let memo: { value: Announcement[]; at: number } | null = null;
+
 /**
  * saka2931-infra（管理画面が書き込む）から、表示先に legal_life を含む有効な
  * お知らせを新しい順に取得する。RLSにより公開済み
  * （is_active=true かつ scheduled_atが未来でない）行のみが返る。
  */
-export async function getAnnouncements(): Promise<Announcement[]> {
+export const getAnnouncements = cache(async (): Promise<Announcement[]> => {
+  if (memo && Date.now() - memo.at < MEMO_MS) return memo.value;
+  const value = await fetchAnnouncements();
+  memo = { value, at: Date.now() };
+  return value;
+});
+
+async function fetchAnnouncements(): Promise<Announcement[]> {
   // published_atが同一（同日移行データ等）の場合の並び順を安定させるため、created_at を副ソートキーにする。
   // 時刻は、文字列(ISO)で受け取る(画面側の整形が文字列を前提にしているため)。
   const data = await asInfraAnon(
