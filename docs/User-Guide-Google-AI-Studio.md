@@ -7,7 +7,7 @@
 1. https://aistudio.google.com/ にアクセスし、Googleアカウントでログイン
 2. 左メニューの **Get API key** → **Create API key** を選択
 3. 既存のGoogle Cloudプロジェクトを選択するか、新規プロジェクトを作成する（[User Guide Google Cloud Console](User-Guide-Google-Cloud-Console.md) で作成したものと同一でも、別プロジェクトでもよい）
-4. 発行されたAPIキーを`GEMINI_API_KEY`としてVercelの環境変数に設定する（[User Guide Vercel](User-Guide-Vercel.md) 参照）。チャット等での共有はしない
+4. 発行されたAPIキーを`GEMINI_API_KEY`としてWorkerのシークレットに設定する（`wrangler secret put GEMINI_API_KEY`。[Environment](ENVIRONMENT.md) 参照）。チャット等での共有はしない
 
 ## 2. 無料枠について
 

@@ -22,26 +22,23 @@ alter default privileges in schema legal_life grant usage, select on sequences t
 
 ## 他端末からの強制ログアウトが即座に反映されない
 
-強制ログアウトは auth の「ログイン中のデバイス」（`/account/devices`）が `auth_app.sessions.should_logout` を立てる方式で、legal-lifeは `components/AuthSessionWatcher.tsx` がそれを検知してサインアウトする（Realtime購読 + 60秒間隔のポーリングを併用）。
+強制ログアウトは auth の「ログイン中のデバイス」（`/account/devices`）が `auth_app.sessions.should_logout` を立てる方式で、legal-lifeは `components/AuthSessionWatcher.tsx` が **60秒ごと**に `GET /api/auth-session?sid=...` で確認し、立っていれば auth のログイン画面へ送る（Realtime購読は使っていない。最大60秒の遅れは仕様）。
 
-1. `supabase_realtime` publicationに `auth_app.sessions` が含まれているか確認（無いとRealtimeが届かず、60秒ポーリングだけが経路になる）
-```sql
-select schemaname, tablename from pg_publication_tables
-where pubname = 'supabase_realtime' and tablename = 'sessions';
-```
-2. `AuthSessionWatcher` の購読が `schema: "auth_app"` を指しているか確認（`db.schema` クライアント設定はRealtime購読には継承されないため、購読側で明示指定が必要。旧 `SessionWatcher` が `public` を指したまま機能していなかった事例がある。[ADR](ADR.md) ADR-007）
-3. この端末の登録は localStorage の `legallife-auth-session-id`。消えている場合は次回ログイン後に再登録される
+1. この端末の登録は localStorage の `legallife-auth-session-id`。消えている場合は次回ページを開いたときに `POST /api/auth-session` で再登録される
+2. `POST /api/auth-session` が401になる場合は未ログイン、または legal-life との連携を許可していない（`lib/server/session.ts` の `getSessionUser()`）
+3. `auth_app.sessions` に該当の行（`app='legal_life'`）があり、`should_logout` が立っているかを確認
 
 ## SSO（auth・Sporiveとのセッション共有）が効いていない
 
-1. 各サービスがCookieドメイン`.saka2931.jp`を使用しているか、`lib/supabase/client.ts`（および`serverClient.ts`）の設定を確認（Cookieを発行するのは auth。legal-lifeは読み取り・更新）
-2. 各サービスが同一のSupabaseプロジェクト（`saka2931-service`）を参照しているか確認
-3. `db.schema`オプション（`legal_life`/`sporive`）はPostgRESTのテーブル参照先にのみ影響し、Authセッションには無関係。SSOが効かない場合はスキーマ設定ではなくCookieドメイン・プロジェクトURLを疑う
+1. Cookie を発行するのは auth（ドメイン `.saka2931.jp`）。legal-life は Cookie を読み書きせず、サーバー側（`lib/server/session.ts`）がそのまま auth の `/api/service-session?service=legal_life` に転送して確認する
+2. 転送先は `AUTH_BASE_URL`（未設定時は `https://auth.saka2931.jp`。staging は auth の staging）。auth が応答しない・5秒で応答が無い場合は未ログイン扱いになる
+3. ログイン済みでも、legal-life との連携を本人が許可していなければ `/api/me` は403（`link_required`）になり、利用者として扱わない
 
 ## お知らせが表示されない・更新されない
 
-- `/info`・`/info/details/[id]`は`saka2931-infra`プロジェクトの`service_announcements`をanonキーで参照する。表示されない場合は、まず該当お知らせが「公開」状態になっているか確認する
-- `NEXT_PUBLIC_INFRA_SUPABASE_URL`/`NEXT_PUBLIC_INFRA_SUPABASE_ANON_KEY`が正しく設定されているか確認
+- `/info`・`/info/details/[id]`は`saka2931-infra`の`service_announcements`（`services` に `legal_life` を含む行）を `anon` ロールで参照する。表示されない場合は、まず該当お知らせが「公開」状態になっているか確認する
+- Hyperdrive のバインディング `INFRA`（`wrangler.jsonc`）が正しい接続先を指しているか確認。ヘッダーのバナーは取得に失敗すると何も出さない（`getImportantAnnouncements()`）
+- レイアウトは60秒ごとに再検証する（`app/layout.tsx` の `revalidate = 60`）ため、反映まで最大60秒ほどかかる
 
 ## 認証メール（パスワードリセット等）が届かない
 
@@ -59,7 +56,7 @@ where pubname = 'supabase_realtime' and tablename = 'sessions';
 ## 緊急にサイト全体を止めたい（緊急メンテナンス）
 
 - legal-life の `emergency_maintenance` をONにする。コード変更・デプロイ不要
-- 効果：①`middleware.ts` が全ページ（静的アセット・`/api`・`/admin`・`/maintenance`・`robots.txt`・`sitemap.xml` を除く）について `/maintenance` の画面をURLを変えずに **HTTP 503（`Retry-After: 600`）** で返す（rewrite） ②`saka2931-service` のRLS（`maintenance_lockdown`）が `legal_life` の全テーブルで anon/authenticated を拒否（管理者とservice_roleは対象外）
+- 効果：①`proxy.ts` が全ページ（静的アセット・`/api`・`/admin`・`/maintenance`・`robots.txt`・`sitemap.xml` を除く）について `/maintenance` の画面をURLを変えずに **HTTP 503（`Retry-After: 600`）** で返す（rewrite） ②`saka2931-service` のRLS（`maintenance_lockdown`）が `legal_life` の全テーブルで anon/authenticated を拒否（管理者とservice_roleは対象外）
 - 同期：infra の `feature_flags` → トリガー+pg_net → `auth_app.maintenance_state`（`service='legal_life'`）。失敗しても5分ごとの再同期cronで収束する。解除後に画面は戻ったのにデータが拒否される場合は、`select * from auth_app.maintenance_state;` で `active` を確認（最大5分）
 - 取得失敗時は「止めない」側（フェイルオープン）。新しいテーブルを追加したときは `maintenance_lockdown` ポリシーを付ける（付け忘れるとそのテーブルだけロック対象外）
 
@@ -68,7 +65,7 @@ where pubname = 'supabase_realtime' and tablename = 'sessions';
 ログイン・登録・MFA・パスキー・パスワード再設定は **auth.saka2931.jp** の機能。legal-life側で確認すること：
 
 1. `/welcome` など要ログインページを未ログインで開くと `https://auth.saka2931.jp/login?return_to=...` へ転送されるか（`lib/auth/requireAuth.ts`）
-2. ログイン後に戻ってきても再度転送される → `.saka2931.jp` スコープのCookieをlegal-lifeが読めていない。Supabase URL/anon keyが `saka2931-service` を指しているか、ブラウザがCookieを拒否していないか
+2. ログイン後に戻ってきても再度転送される → `/api/me` が401/403を返している。auth の `/api/service-session` に届いているか（`AUTH_BASE_URL`）、legal-life との連携を許可しているか、ブラウザがCookieを拒否していないか
 3. 表示名が空 → auth の `GET /api/profile` が応答しているか（`lib/auth/profile.ts` は失敗時 `null`）。CORSエラーなら authの許可リスト（`https://legal-life.saka2931.jp`）を確認
 4. ヘッダーの「アカウント」は auth の `/account` へのリンク（legal-life内にアカウント画面は無い）
 
@@ -86,7 +83,7 @@ where pubname = 'supabase_realtime' and tablename = 'sessions';
 
 ## 法令検索・AIチャットの429/503
 
-- `/api/chat` の429：IP単位10回/分の制限。503：`ai_chat` フラグがOFF。上記「法令検索が表示されない・AIチャットが応答しない」も参照
+- `/api/chat` の429：IP単位10回/分の制限。503：`ai_chat` フラグがOFF。403（`ai_consent_required`）：AIへの送信の同意Cookieが無い。上記「法令検索が表示されない・AIチャットが応答しない」も参照
 
 ## ハンバーガーメニュー表示時にTabキーが背後の要素に反応する
 
@@ -100,7 +97,7 @@ where pubname = 'supabase_realtime' and tablename = 'sessions';
 
 ## エラー監視（Sentry等）は未導入
 
-`app/error.tsx`・`app/global-error.tsx`（500系の専用画面。稼働状況ページへのリンク付き）等の本番エラーは`console.error`のみで記録され、Sentry等の外部エラートラッキングサービスとは連携していない。本番エラーの調査は、Vercelダッシュボードの **Deployments → Runtime Logs**（または`vercel logs`コマンド）でサーバー側のログを確認する（保持期間はVercelのプランに依存）。クライアント側のみで発生したエラーはVercelログに残らないため、再現手順の聞き取りやブラウザの開発者ツールでの確認も併用する。
+`app/error.tsx`・`app/global-error.tsx`（500系の専用画面。稼働状況ページへのリンク付き）等の本番エラーは`console.error`のみで記録され、Sentry等の外部エラートラッキングサービスとは連携していない。本番エラーの調査は、Cloudflare ダッシュボードの Worker の **Observability**（ログ・トレースを保存する設定。`wrangler.jsonc` の `observability`）でサーバー側のログを確認する。クライアント側のみで発生したエラーはWorkerのログに残らないため、再現手順の聞き取りやブラウザの開発者ツールでの確認も併用する。
 
 ## npm auditで重大な脆弱性が報告された
 
@@ -111,6 +108,6 @@ where pubname = 'supabase_realtime' and tablename = 'sessions';
 ## 法令検索が表示されない・AIチャットが応答しない
 
 1. 法令検索：e-Gov法令API（デジタル庁が提供する公開API）自体の障害・レート制限の可能性がある。`lib/lawSearch.ts`はAPIキー不要で直接エンドポイントを叩く実装のため、e-Gov側の障害情報は自前では確認できない（デジタル庁のお知らせ等を確認する）
-2. AIチャット：`GEMINI_API_KEY`がVercel環境変数に正しく設定されているか確認する
+2. AIチャット：`GEMINI_API_KEY`がWorkerのシークレットに正しく設定されているか確認する。先頭のモデル（`gemini-3.5-flash-lite`）が応答しないときは `gemini-3.1-flash-lite` に切り替わる（各20秒）。両方失敗すると500
 3. AIチャットには1分間に10回のレート制限（`app/api/chat/route.ts`）があるため、短時間の連続失敗はこの制限に達している可能性がある
 4. 機能フラグ`ai_chat`がOFFになっていないか確認する
