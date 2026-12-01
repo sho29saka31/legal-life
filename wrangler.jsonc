@@ -5,6 +5,8 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // next/image の最適化(リサイズ・WebP/AVIF への変換)に使う Cloudflare Images のバインディング。無いと、毎回エラーを記録して、元の画像を返す
+  "images": { "binding": "IMAGES" },
   // workers.devでの動作確認が済んだため、カスタムドメインのみにする
   "workers_dev": false,
   "preview_urls": false,
