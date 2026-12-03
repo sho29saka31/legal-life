@@ -38,7 +38,7 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
     └── Neon Postgres (saka2931-service, schema=legal_life) ── Hyperdrive バインディング HYPERDRIVE
           ├─ 各クエリは set local role authenticated / anon のトランザクションで実行 (RLSがそのまま効く)
           ├─ access_logs / chat_history (legal_life)、sessions (auth_app)
-          ├─ 保持期間: access_logs(90日)・chat_history(180日) の日次削除
+          ├─ 保持期間: access_logs(90日)・chat_history(90日) の日次削除(status の Cron)
           └─ RLS: maintenance_lockdown (緊急メンテナンス時に anon/authenticated を拒否)
 
 他システムとの連携:
@@ -63,7 +63,7 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
 - **メール**：アプリ自身からの送信は行わない（会員向け通知メール機能は2026-09-16に削除）。認証メールは auth 側の管理
 - **アクセス解析**：GTM経由のGA4（Consent Mode v2連動。[User Guide Pending Actions](User-Guide-Pending-Actions.md)）と、独自のアクセスログ（`components/AccessLogger.tsx` → `/api/access-log` → `legal_life.access_logs`）
 - **Geminiモデル名はコード内に固定**：Sporive（`GEMINI_MODEL`環境変数）と異なり、`/api/chat` 内で `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` の順に直接指定（1モデル20秒で打ち切り、429・5xx・タイムアウトのときだけ次のモデルへ）。モデル変更時はコード修正が必要
-- **データ保持ポリシー**：`access_logs`（90日）・`chat_history`（180日）はpg_cronで日次自動削除。未ログイン時のチャット履歴はブラウザのlocalStorageのみ。アクティビティ履歴・端末情報はauth側（`auth_app`）が管理する
+- **データ保持ポリシー**：`access_logs`（90日）・`chat_history`（90日）は status の Cron（`cron/tasks.ts`）が日次で自動削除。未ログイン時のチャット履歴はブラウザのlocalStorageのみ。アクティビティ履歴・端末情報はauth側（`auth_app`）が管理する
 - **RLSのカラム単位保護**：`profiles.role` など、本人が更新できると権限昇格につながるカラムには、行レベルのRLSに加えBEFORE UPDATEトリガーでカラム単位の追加チェックを行う（[ADR](ADR.md) ADR-006）
 - **公開INSERTテーブルの上限**：`access_logs` は未認証でもINSERTできるため、列の長さ・jsonbサイズのCHECK制約とIP単位のレート制限トリガーを設ける（[ADR](ADR.md) ADR-009）
 

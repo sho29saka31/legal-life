@@ -2,6 +2,9 @@
 
 このセッションで把握している主要な変更履歴。日付が特定できないものは実施内容のみ記載。
 
+## 2026-12-03（チャット履歴を90日で自動削除）
+- Change: 連携を許可した人のチャット履歴（`chat_history`）を、作成から180日ではなく90日で自動削除するようにした。削除は status の Cron（`cron/tasks.ts`）が毎日行う。FAQ・README・ARCHITECTURE の日数を合わせ、プライバシーポリシー（service）も同じ日数に変更した
+
 ## 2026-11-29（チャットのレート制限のIP取得を修正）
 - Fix: `api/chat` のレート制限のキーを `x-vercel-forwarded-for`／`x-real-ip` から `cf-connecting-ip` に変更。Cloudflare上では前者を送信元が自由に付けられ、リクエストごとに違う値を送るだけで制限をすり抜けられた
 

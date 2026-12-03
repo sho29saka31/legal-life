@@ -48,7 +48,7 @@ This repository provides the source code, but reuse, copying, modification, and 
 
 - **緊急メンテナンス**：有効化すると、全ページ（静的アセット・API・管理画面を除く）について、URLを変えずに `/maintenance` の画面が HTTP 503（`Retry-After: 600`）で返され、稼働状況ページにも自動で反映される。DB側もRLS（`maintenance_lockdown`）で anon/authenticated の直接アクセスを拒否する。管理者とservice_roleは対象外。取得失敗時は止めない（フェイルオープン）。運営者は `?viewer=<合言葉>`（`MAINTENANCE_VIEWER_CODE`）を付けて開くと、メンテナンス中もサイトを確認できる
 - **機能フラグ**：`ai_chat` をOFFにすると `/api/chat` が503を返す
-- **データ保持**：`access_logs` は90日、`chat_history` は180日でpg_cronが日次削除。未ログイン時のチャット履歴はブラウザのlocalStorageのみ
+- **データ保持**：`access_logs`・`chat_history` とも90日で、status の Cron（`cron/tasks.ts`）が日次削除（`chat_history` は 2026-12-03 に180日から短縮）。未ログイン時のチャット履歴はブラウザのlocalStorageのみ
 - **エラー画面**：404・500・メンテナンスの専用画面（500とメンテナンスには稼働状況ページへのリンク）
 
 ## 技術スタック
