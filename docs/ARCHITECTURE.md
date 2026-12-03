@@ -21,7 +21,6 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
     ├── /api/chat-history  チャット履歴の読み書き (要ログイン)
     ├── /api/me            ログイン中の利用者の確認 (requireAuth・チャット画面が使う)
     ├── /api/auth-session  この端末を auth_app.sessions に登録・強制ログアウトの確認 (要ログイン)
-    ├── /api/access-log    独自アクセスログの書き込み (未ログインでも可、同一オリジンのみ)
     ├── /info, /info/details/[id]  お知らせ (saka2931-infra参照、動的)
     ├── /info/{about,faq,history,map}  サイト概要・FAQ・沿革・サイトマップ
     ├── /law/*, /info/contact  → https://saka2931.jp の同名ページへリダイレクト (308)
@@ -37,8 +36,8 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
     │
     └── Neon Postgres (saka2931-service, schema=legal_life) ── Hyperdrive バインディング HYPERDRIVE
           ├─ 各クエリは set local role authenticated / anon のトランザクションで実行 (RLSがそのまま効く)
-          ├─ access_logs / chat_history (legal_life)、sessions (auth_app)
-          ├─ 保持期間: access_logs(90日)・chat_history(180日) の日次削除
+          ├─ chat_history (legal_life)、sessions (auth_app)
+          ├─ 保持期間: chat_history(90日) の日次削除(status の Cron)
           └─ RLS: maintenance_lockdown (緊急メンテナンス時に anon/authenticated を拒否)
 
 他システムとの連携:
@@ -61,11 +60,10 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
 - **端末管理**：`AuthSessionWatcher` が `/api/auth-session` 経由で `auth_app.sessions` にこの端末を登録し、60秒ごとに強制ログアウトの指示（`should_logout`）を確認する。authの「ログイン中のデバイス」から強制ログアウトされると auth のログイン画面へ送る（旧 `SessionWatcher` の後継）
 - **お問い合わせ・プライバシーポリシー・利用規約の集約**：`service.saka2931.jp`に一本化し、`/law/*`・`/info/contact` は互換リダイレクトのみ
 - **メール**：アプリ自身からの送信は行わない（会員向け通知メール機能は2026-09-16に削除）。認証メールは auth 側の管理
-- **アクセス解析**：GTM経由のGA4（Consent Mode v2連動。[User Guide Pending Actions](User-Guide-Pending-Actions.md)）と、独自のアクセスログ（`components/AccessLogger.tsx` → `/api/access-log` → `legal_life.access_logs`）
+- **アクセス解析**：GTM経由のGA4（Consent Mode v2連動。[User Guide Pending Actions](User-Guide-Pending-Actions.md)）のみ。独自のアクセスログ（`AccessLogger` → `/api/access-log` → `legal_life.access_logs`）は、Cookieを拒否した人まで記録しており、GA4と内容も重なるため 2026-12-03 に廃止した
 - **Geminiモデル名はコード内に固定**：Sporive（`GEMINI_MODEL`環境変数）と異なり、`/api/chat` 内で `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` の順に直接指定（1モデル20秒で打ち切り、429・5xx・タイムアウトのときだけ次のモデルへ）。モデル変更時はコード修正が必要
-- **データ保持ポリシー**：`access_logs`（90日）・`chat_history`（180日）はpg_cronで日次自動削除。未ログイン時のチャット履歴はブラウザのlocalStorageのみ。アクティビティ履歴・端末情報はauth側（`auth_app`）が管理する
+- **データ保持ポリシー**：`chat_history`（90日）は status の Cron（`cron/tasks.ts`）が日次で自動削除。未ログイン時のチャット履歴はブラウザのlocalStorageのみ。アクティビティ履歴・端末情報はauth側（`auth_app`）が管理する
 - **RLSのカラム単位保護**：`profiles.role` など、本人が更新できると権限昇格につながるカラムには、行レベルのRLSに加えBEFORE UPDATEトリガーでカラム単位の追加チェックを行う（[ADR](ADR.md) ADR-006）
-- **公開INSERTテーブルの上限**：`access_logs` は未認証でもINSERTできるため、列の長さ・jsonbサイズのCHECK制約とIP単位のレート制限トリガーを設ける（[ADR](ADR.md) ADR-009）
 
 ## SEO・公開ページ
 
@@ -88,7 +86,7 @@ legal-life/
 │   ├── law/{privacy,terms,cookie,disclaimer}/         # serviceへのリダイレクト
 │   ├── plan/, welcome/, maintenance/
 │   ├── error.tsx, global-error.tsx, not-found.tsx
-│   └── api/{chat,chat-history,me,auth-session,access-log}/  # Route Handler
+│   └── api/{chat,chat-history,me,auth-session}/  # Route Handler
 ├── components/                  # Header / Footer / ErrorPage / AuthSessionWatcher / CookieBanner / AiConsentModal ほか
 ├── lib/
 │   ├── server/                  # db(Hyperdrive経由のDB接続) / session(authへのログイン状態の問い合わせ)

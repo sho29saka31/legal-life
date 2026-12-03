@@ -48,7 +48,7 @@ This repository provides the source code, but reuse, copying, modification, and 
 
 - **緊急メンテナンス**：有効化すると、全ページ（静的アセット・API・管理画面を除く）について、URLを変えずに `/maintenance` の画面が HTTP 503（`Retry-After: 600`）で返され、稼働状況ページにも自動で反映される。DB側もRLS（`maintenance_lockdown`）で anon/authenticated の直接アクセスを拒否する。管理者とservice_roleは対象外。取得失敗時は止めない（フェイルオープン）。運営者は `?viewer=<合言葉>`（`MAINTENANCE_VIEWER_CODE`）を付けて開くと、メンテナンス中もサイトを確認できる
 - **機能フラグ**：`ai_chat` をOFFにすると `/api/chat` が503を返す
-- **データ保持**：`access_logs` は90日、`chat_history` は180日でpg_cronが日次削除。未ログイン時のチャット履歴はブラウザのlocalStorageのみ
+- **データ保持**：`chat_history` は90日で、status の Cron（`cron/tasks.ts`）が日次削除（2026-12-03 に180日から短縮）。未ログイン時のチャット履歴はブラウザのlocalStorageのみ
 - **エラー画面**：404・500・メンテナンスの専用画面（500とメンテナンスには稼働状況ページへのリンク）
 
 ## 技術スタック
@@ -59,7 +59,7 @@ This repository provides the source code, but reuse, copying, modification, and 
 - **AIチャット**: Gemini API（`gemini-3.5-flash-lite`、応答しないときは `gemini-3.1-flash-lite` に切り替え。サーバー側 `/api/chat`、IP単位のレート制限）
 - **法令検索**: e-Gov法令API
 - **お知らせ本文のサニタイズ**: `sanitize-html`
-- **アクセス解析**: Google Tag Manager経由のGA4（Consent Mode v2対応）、独自のアクセスログ（`/api/access-log` → `access_logs`）
+- **アクセス解析**: Google Tag Manager経由のGA4（Consent Mode v2対応）のみ（独自のアクセスログは 2026-12-03 に廃止）
 - **ホスティング**: Cloudflare Workers（`@opennextjs/cloudflare`、設定は `wrangler.jsonc`）
 
 ## ディレクトリ構成
@@ -68,7 +68,7 @@ This repository provides the source code, but reuse, copying, modification, and 
 legal-life/
 ├── proxy.ts            # 緊急メンテナンス判定（Next 16 の proxy。旧 middleware.ts）
 ├── wrangler.jsonc      # Cloudflare Workers の設定（Hyperdrive・ドメイン・staging）
-├── app/                # ページ・Route Handler（content / info / law / plan / welcome / maintenance / api/{chat,chat-history,me,auth-session,access-log}）
+├── app/                # ページ・Route Handler（content / info / law / plan / welcome / maintenance / api/{chat,chat-history,me,auth-session}）
 ├── components/         # Header・Footer・ErrorPage・AuthSessionWatcher・CookieBanner・AiConsentModal ほか
 ├── lib/                # server(db・session) / auth(requireAuth・profile) / announcements / feature-flags / maintenance-viewer / lawSearch / seo ほか
 ├── supabase/migrations/# SQLマイグレーション（日時順に手動適用。フォルダ名はSupabase時代のまま）

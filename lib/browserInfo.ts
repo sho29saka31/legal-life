@@ -1,5 +1,5 @@
 // ブラウザ/OS/位置情報の判定ロジック。以前は lib/auth/utils.ts・lib/deviceInfo.ts・
-// components/AccessLogger.tsx の3箇所にほぼ同一の実装が重複しており、ラベル表記が
+// components/AccessLogger.tsx(2026-12-03 に廃止)の3箇所にほぼ同一の実装が重複しており、ラベル表記が
 // 微妙に食い違っていた(例: "Chrome" vs "Google Chrome")。ここに一本化する。
 
 export type UAInfo = { browser: string; os: string; device: string };
