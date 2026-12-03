@@ -46,6 +46,6 @@ Cloudflare Workers（`@opennextjs/cloudflare`）で動く。設定は `wrangler.
 
 ## データベース側で設定する項目（コードでは管理しない）
 
-認証まわりの設定は **authアプリのための設定** で、`saka2931-service` 共有のためlegal-life単独で変更しない。legal-lifeが依存するのは、`legal_life`・`auth_app` スキーマへの `anon`/`authenticated` の権限（GRANT）と RLS、`access_logs` / `chat_history` の日次削除。
+認証まわりの設定は **authアプリのための設定** で、`saka2931-service` 共有のためlegal-life単独で変更しない。legal-lifeが依存するのは、`legal_life`・`auth_app` スキーマへの `anon`/`authenticated` の権限（GRANT）と RLS、`chat_history` の日次削除。
 
 詳細は [User Guide](User-Guide.md) を参照。

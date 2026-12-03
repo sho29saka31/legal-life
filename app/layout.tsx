@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { BIZ_UDGothic } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import AccessLogger from "@/components/AccessLogger";
 import AuthSessionWatcher from "@/components/AuthSessionWatcher";
 import ScrollTopButton from "@/components/ScrollTopButton";
 import MaintenancePopup from "@/components/MaintenancePopup";
@@ -69,7 +68,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main>{children}</main>
         <AgeNotice />
         <div id="footer"><Footer /></div>
-        <AccessLogger />
         <AuthSessionWatcher />
         <ScrollTopButton />
         <MaintenancePopup />

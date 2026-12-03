@@ -2,6 +2,9 @@
 
 このセッションで把握している主要な変更履歴。日付が特定できないものは実施内容のみ記載。
 
+## 2026-12-03（独自のアクセスログを廃止）
+- Remove: 独自のアクセスログ（`components/AccessLogger.tsx`・`/api/access-log`・`legal_life.access_logs`）を廃止し、アクセス解析をGA4（GTM経由、Consent Mode v2）だけにした。Cookieを拒否した人まで記録しており、GA4と内容も重なっていたため。テーブルの削除は `supabase/migrations/20261203120000_drop_access_logs.sql`（デプロイ後に手動で適用）。FAQ・README・docs の記述を合わせた（[ADR](ADR.md) ADR-013）
+
 ## 2026-12-03（チャット履歴を90日で自動削除）
 - Change: 連携を許可した人のチャット履歴（`chat_history`）を、作成から180日ではなく90日で自動削除するようにした。削除は status の Cron（`cron/tasks.ts`）が毎日行う。FAQ・README・ARCHITECTURE の日数を合わせ、プライバシーポリシー（service）も同じ日数に変更した
 

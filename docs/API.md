@@ -8,7 +8,6 @@ legal-life自身が公開するRoute Handlerは下表のとおり（`app/api/`�
 | `GET/POST/DELETE /api/chat-history` | 要ログイン | ログイン中の本人のチャット履歴（`legal_life.chat_history`）の取得・追加（最大200件まとめて。未ログイン時の履歴の移行にも使う）・削除（`?id=` で1件、無ければ全件） |
 | `GET /api/me` | — | ログイン中なら `{ user: { id } }`。未ログインは401、ログイン済みでも legal-life との連携を許可していなければ403（`link_required`） |
 | `POST/GET /api/auth-session` | 要ログイン | この端末を `auth_app.sessions` に登録（POST）／強制ログアウトの指示の確認（GET `?sid=`） |
-| `POST /api/access-log` | 不要 | 独自アクセスログを `legal_life.access_logs` に書き込む（イベント種別は `page_view`・`scroll`・`engagement`・`click` のみ、項目の長さを制限） |
 
 「要ログイン」は、auth にログインしていて、かつ legal-life との連携を許可している利用者（`lib/server/session.ts` の `getSessionUser()`）。変更系（POST・DELETE）は同一オリジンからのみ受け付ける（`isSameOrigin()`。Cookie が `.saka2931.jp` 全体に届くため）。
 
