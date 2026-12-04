@@ -3,7 +3,7 @@ export type AuthUser = { id: string; email: string; name: string };
 // ログイン・サインアップ・パスワードリセット・MFA等はすべて auth.saka2931.jp
 // に一元化されているため、未ログインを検知したらそちらへ return_to 付きで
 // リダイレクトする。
-const AUTH_APP_URL = "https://auth.saka2931.jp";
+import { AUTH_APP_URL } from "@/lib/authUrl";
 
 /** ログイン中の利用者を返す。未ログインなら auth のログイン画面へ移動し、解決しない */
 export async function requireAuth(): Promise<AuthUser> {

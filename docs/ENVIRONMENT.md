@@ -11,6 +11,7 @@ Cloudflare Workers（`@opennextjs/cloudflare`）で動く。設定は `wrangler.
 | `AUTH_BASE_URL` | 変数 | ログイン状態を問い合わせる auth のURL（`lib/server/session.ts`）。未設定時は `https://auth.saka2931.jp`。staging は `wrangler.jsonc` で auth の staging を指定 | — |
 | `ENVIRONMENT` | 変数 | `wrangler.jsonc` の staging にだけ `staging` を設定（コードからは参照していない） | — |
 | `NEXT_PUBLIC_SITE_URL` | ビルド時 | サイトの本番URL(メタデータ・サイトマップ・robots生成に使用)。`https://legal-life.saka2931.jp`。未設定時は同URLにフォールバック | ○ |
+| `NEXT_PUBLIC_AUTH_BASE_URL` | ビルド時 | 画面のリンクとブラウザからの fetch が向く auth のURL（`lib/authUrl.ts`）。未設定時は `https://auth.saka2931.jp`。staging をビルドするときは auth の staging（サーバー側の `AUTH_BASE_URL` と同じ値）を設定する | staging のみ |
 | `NEXT_PUBLIC_GTM_CONTAINER_ID` | ビルド時 | Google Tag ManagerのコンテナID。未設定時はGTM自体を読み込まない | ○ |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | ビルド時 | GA4測定ID。Cookie拒否時の既存GA Cookie削除にのみ使用 | ○ |
 

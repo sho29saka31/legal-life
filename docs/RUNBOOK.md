@@ -87,7 +87,7 @@ alter default privileges in schema legal_life grant usage, select on sequences t
 
 ## ハンバーガーメニュー表示時にTabキーが背後の要素に反応する
 
-既知のWebアクセシビリティ課題（`components/Header.tsx`）。フォーカストラップが未実装であることが原因。`components/MaintenancePopup.tsx` で実装済みの手動Tabトラップ（`role="dialog"` + `aria-modal` + コンテナ内`querySelectorAll`によるフォーカス循環）と同じパターンを適用して修正する。準備中ページのポップアップ（`MaintenancePopup.tsx`）はフォーカストラップ実装済み。アカウント画面（旧OTP/パスキー再認証モーダル）はauthアプリへ移ったため対象外。
+2026-12-05 に対応済み。`components/Header.tsx` で、メニューが開いている間は Tab・Shift+Tab の移動を「ハンバーガーボタン+メニュー項目」の中で循環させる（Escape で閉じるとボタンへ戻る）。再発したら、メニュー項目に追加した要素が `FOCUSABLE` のセレクタに当てはまるかを確認する。準備中ページのポップアップ（`MaintenancePopup.tsx`）も同じ考え方のフォーカストラップを持つ。
 
 ## アカウント削除を申請したユーザーのデータが30日経過後も残っている
 

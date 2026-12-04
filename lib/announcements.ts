@@ -48,10 +48,12 @@ export const getAnnouncements = cache(async (): Promise<Announcement[]> => {
 async function fetchAnnouncements(): Promise<Announcement[]> {
   // published_atが同一（同日移行データ等）の場合の並び順を安定させるため、created_at を副ソートキーにする。
   // 時刻は、文字列(ISO)で受け取る(画面側の整形が文字列を前提にしているため)。
+  // 公開条件(有効かつ予約日時を過ぎたもの)は、DB 側の RLS に頼らずここでも明示する(service と同じ条件)。
   const data = await asInfraAnon(
     (sql) => sql<{ id: string; title: string; body: string; level: string; date_label: string | null; published_at: string; show_in_bar: boolean }[]>`
       select id, title, body, level, date_label, to_jsonb(published_at) #>> '{}' as published_at, show_in_bar
-      from public.service_announcements where 'legal_life' = any(services)
+      from public.service_announcements
+      where 'legal_life' = any(services) and is_active = true and (scheduled_at is null or scheduled_at <= now())
       order by published_at desc, created_at desc`,
   );
 

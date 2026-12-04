@@ -12,9 +12,9 @@ export const config = {
 };
 
 export default async function proxy(request: NextRequest) {
-  const viewerRedirect = maintenanceViewerRedirect(request);
+  const viewerRedirect = await maintenanceViewerRedirect(request);
   if (viewerRedirect) return viewerRedirect;
-  if (isMaintenanceViewer(request)) return NextResponse.next();
+  if (await isMaintenanceViewer(request)) return NextResponse.next();
   if (await isEmergencyMaintenanceActive()) {
     const url = request.nextUrl.clone();
     url.pathname = "/maintenance";

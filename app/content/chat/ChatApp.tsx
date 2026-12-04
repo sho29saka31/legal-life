@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import AiConsentModal, { hasAiConsentCookie, saveAiConsentCookie } from "@/components/AiConsentModal";
 import { IconWarning, IconTrash, IconBulb } from "@/components/icons";
+import { AUTH_APP_URL } from "@/lib/authUrl";
 
 const STORAGE_KEY = "legalChatHistory";
 const MAX_INPUT_LEN = 1000;
@@ -280,7 +281,7 @@ export default function ChatApp() {
             <div className="flex flex-col gap-2">
               <a
                 className="rounded-[10px] bg-[#0f172a] py-3 text-center font-bold text-white hover:bg-[#334155]"
-                href={`https://auth.saka2931.jp/link?service=legal_life&return_to=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "https://legal-life.saka2931.jp/")}`}
+                href={`${AUTH_APP_URL}/link?service=legal_life&return_to=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "https://legal-life.saka2931.jp/")}`}
               >
                 連携を許可する
               </a>
@@ -303,7 +304,7 @@ export default function ChatApp() {
           <p className="text-sm font-bold text-[#92400e]">アカウントの連携が許可されていません。履歴は、この端末にだけ保存されます。</p>
           <a
             className="rounded-lg bg-[#0f172a] px-5 py-2 text-sm font-bold text-white hover:bg-[#334155]"
-            href={`https://auth.saka2931.jp/link?service=legal_life&return_to=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "https://legal-life.saka2931.jp/")}`}
+            href={`${AUTH_APP_URL}/link?service=legal_life&return_to=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "https://legal-life.saka2931.jp/")}`}
           >
             連携を許可する
           </a>

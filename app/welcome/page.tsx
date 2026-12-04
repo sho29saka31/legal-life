@@ -7,6 +7,7 @@ import { requireAuth } from "@/lib/auth/requireAuth";
 import { getDisplayName } from "@/lib/auth/profile";
 import { IconCheck, IconChat, IconBook, IconSearch, IconNewspaper } from "@/components/icons";
 import PopupLink from "@/components/PopupLink";
+import { AUTH_APP_URL } from "@/lib/authUrl";
 
 // href: null の項目は /content と同様、正式公開前の機能として
 // 遷移させず「準備中」ポップアップを表示する(PopupLink)。
@@ -90,7 +91,7 @@ export default function WelcomePage() {
           サイトを利用する
         </Link>
         <div className="mt-4">
-          <a href="https://auth.saka2931.jp/account" className="text-sm text-primary-dark font-semibold">
+          <a href={`${AUTH_APP_URL}/account`} className="text-sm text-primary-dark font-semibold">
             アカウント設定を確認する
           </a>
         </div>

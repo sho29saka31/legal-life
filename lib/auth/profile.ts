@@ -1,4 +1,4 @@
-const AUTH_APP_URL = "https://auth.saka2931.jp";
+import { AUTH_APP_URL } from "@/lib/authUrl";
 
 /** display_nameは全サービス共通データのため、auth.saka2931.jpの/api/profile経由でのみ読み書きする。 */
 export async function getDisplayName(): Promise<string | null> {

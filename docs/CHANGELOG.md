@@ -2,6 +2,13 @@
 
 このセッションで把握している主要な変更履歴。日付が特定できないものは実施内容のみ記載。
 
+## 2026-12-05（点検の指摘を片付ける: ll-7〜11）
+- ハンバーガーメニューを開いている間、Tab・Shift+Tab の移動をボタンとメニュー項目の中に閉じ込めた（背後の要素へ移らない）。既知の問題から外した
+- メンテナンス中の確認用 Cookie（`maint-viewer`）に、合言葉そのものではなく、合言葉を鍵にした HMAC-SHA256 を入れるようにした。照合は定数時間。古い Cookie は通らなくなるので、確認中の運営者は `?viewer=<合言葉>` で開き直す
+- 画面のリンクとブラウザからの fetch が向く auth の URL を、ビルド時の `NEXT_PUBLIC_AUTH_BASE_URL`（未設定なら本番）で切り替えられるようにした（`lib/authUrl.ts`）。staging のビルドで本番の auth を触らないため
+- お知らせの取得で、公開条件（有効かつ予約日時を過ぎたもの）を SQL でも明示した（RLS との二重化。service と同じ条件）
+- GitHub Actions の CI（lint・型チェック・ビルド）を追加した
+
 ## 2026-12-03（独自のアクセスログを廃止）
 - Remove: 独自のアクセスログ（`components/AccessLogger.tsx`・`/api/access-log`・`legal_life.access_logs`）を廃止し、アクセス解析をGA4（GTM経由、Consent Mode v2）だけにした。Cookieを拒否した人まで記録しており、GA4と内容も重なっていたため。テーブルの削除は `supabase/migrations/20261203120000_drop_access_logs.sql`（**最後**に手動で適用。service・legal-life のデプロイは 2026-12-04 済み、status のデプロイはポリシーの効力発生 2026-12-11 07:41 JST の後、テーブルの削除はその後）。FAQ・README・docs の記述を合わせた（[ADR](ADR.md) ADR-013）
 

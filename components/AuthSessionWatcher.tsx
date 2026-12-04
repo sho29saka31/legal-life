@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { parseUA } from "@/lib/browserInfo";
+import { AUTH_APP_URL } from "@/lib/authUrl";
 
 /**
  * この端末を auth_app.sessions に登録・監視する。
@@ -35,7 +36,7 @@ async function registerSession(): Promise<boolean> {
 function signOutAndRedirect(): void {
   localStorage.removeItem(SESSION_KEY);
   // auth 側で、この端末のセッションは既に失効している。ログイン画面へ戻す
-  window.location.replace("https://auth.saka2931.jp/login");
+  window.location.replace(`${AUTH_APP_URL}/login`);
 }
 
 export default function AuthSessionWatcher() {
