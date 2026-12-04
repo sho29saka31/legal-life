@@ -8,6 +8,9 @@
 ## 2026-12-05（連携未許可の人が /welcome を開くと往復し続ける問題を修正）
 - Fix: `requireAuth` は `/api/me` が 403（`link_required`）を返したとき、auth のログイン画面ではなく連携の画面（`/link?service=legal_life`）へ送るようにした。ログイン済みの人をログイン画面へ送ると、auth がすぐ return_to へ戻すため、/welcome とログイン画面を往復し続けていた
 
+## 2026-12-05（チャット履歴の保存件数に上限）
+- Fix: `/api/chat-history` の保存を1人あたり1,000件までにした。回答の文字列はブラウザから送られるため、上限が無いと繰り返し送るだけでDBを膨らませられた。上限を超える保存は 409（`history_limit`）を返し、チャット画面では回答を表示したまま「上限に達したため保存していません」と知らせる
+
 ## 2026-12-03（独自のアクセスログを廃止）
 - Remove: 独自のアクセスログ（`components/AccessLogger.tsx`・`/api/access-log`・`legal_life.access_logs`）を廃止し、アクセス解析をGA4（GTM経由、Consent Mode v2）だけにした。Cookieを拒否した人まで記録しており、GA4と内容も重なっていたため。テーブルの削除は `supabase/migrations/20261203120000_drop_access_logs.sql`（**最後**に手動で適用。service・legal-life のデプロイは 2026-12-04 済み、status のデプロイはポリシーの効力発生 2026-12-11 07:41 JST の後、テーブルの削除はその後）。FAQ・README・docs の記述を合わせた（[ADR](ADR.md) ADR-013）
 
