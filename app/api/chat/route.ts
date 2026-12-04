@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isEdgeRateLimited } from "@/lib/edgeRateLimit";
 import { getFeatureFlag } from "@/lib/feature-flags";
 
 // 使うモデルの順番。先頭が高負荷で応答しないとき(2026/11/28 に gemini-3.5-flash が 30 秒以上応答せず 503 になった)は、次のモデルに切り替える
@@ -14,6 +15,8 @@ const MAX_INPUT_LEN = 1000;
 // 複数起動しプロセスメモリが共有されないため完全な防御にはならないが、
 // 単純な連投・自動化スクリプトに対する最低限の抑止力として、
 // IPアドレス単位のインメモリ・スライディングウィンドウ制限を設ける。
+// あわせて、Workers の Rate Limiting バインディング(wrangler.jsonc)で、インスタンスをまたいで数える:
+//   CHAT_LIMITER: IPごとに1分10回 / CHAT_GLOBAL_LIMITER: サービス全体で1分30回(分散した連打でも、利用料に天井を作る)
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 10;
 const requestTimestamps = new Map<string, number[]>();
@@ -143,7 +146,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "AIチャットを使うには、入力内容をAI(Google Gemini)へ送信することへの同意が必要です。", code: "ai_consent_required" }, { status: 403 });
   }
 
-  if (isRateLimited(getClientIp(req))) {
+  const ip = getClientIp(req);
+  if (
+    isRateLimited(ip) ||
+    (ip !== "unknown" && (await isEdgeRateLimited("CHAT_LIMITER", `chat:${ip}`))) ||
+    (await isEdgeRateLimited("CHAT_GLOBAL_LIMITER", "chat:all"))
+  ) {
     return NextResponse.json(
       { error: "リクエストが多すぎます。しばらく待ってから再度お試しください。" },
       { status: 429 },

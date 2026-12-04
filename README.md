@@ -95,7 +95,7 @@ npm run preview:cf   # Cloudflare Workers の環境（wrangler）で動作確認
 
 ## ドキュメント
 
-リポジトリは非公開のため、ドキュメントはGitHub Wikiではなく `docs/` で管理している（目次は [docs/Home.md](docs/Home.md)）。
+ドキュメントはGitHub Wikiではなく `docs/` で管理している（目次は [docs/Home.md](docs/Home.md)）。このリポジトリは公開しているため、秘密の値や内部専用の情報はコード・docsに置かない。
 
 | ドキュメント | 内容 |
 |---|---|
