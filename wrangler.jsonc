@@ -28,7 +28,7 @@
   ],
   // 検証用(Neon の dev ブランチ)。本番の legal-life.saka2931.jp には一切つながない。
   // HYPERDRIVE: service の dev(利用者データ。キャッシュ無効)/ INFRA: infra の dev(お知らせ・フラグの読み取りのみ)。
-  // 本番の Hyperdrive(main ブランチ向け)は、切り替え(Phase 7)のときにトップレベルへ追加する。
+  // 本番の Hyperdrive は、トップレベルの hyperdrive(2026/11/28 に切り替え済み)。
   "env": {
     "staging": {
       "name": "legal-life-staging",

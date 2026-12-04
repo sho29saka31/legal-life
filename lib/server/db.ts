@@ -49,7 +49,5 @@ async function run<T>(cs: string, role: Role | "infra_anon", userId: string | nu
 
 export const asUser = <T>(userId: string, fn: (sql: postgres.TransactionSql) => Promise<T>) =>
   run(binding("HYPERDRIVE", "LOCAL_DATABASE_URL"), "authenticated", userId, false, fn);
-export const asAnon = <T>(fn: (sql: postgres.TransactionSql) => Promise<T>) =>
-  run(binding("HYPERDRIVE", "LOCAL_DATABASE_URL"), "anon", null, false, fn);
 export const asInfraAnon = <T>(fn: (sql: postgres.TransactionSql) => Promise<T>) =>
   run(binding("INFRA", "LOCAL_INFRA_DATABASE_URL"), "infra_anon", null, true, fn);

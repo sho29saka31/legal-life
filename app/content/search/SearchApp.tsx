@@ -40,8 +40,13 @@ export default function SearchApp() {
 
   const highlight = (text: string) => {
     if (target === "keyword" && input.trim()) {
+      // 元のテキストで一致を探してから、部分ごとにエスケープする(エスケープ後に探すと、
+      // 検索語が「amp」「lt」などのとき、&amp; や &lt; の中まで mark で包んで壊してしまう)
       const escaped = input.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return escapeHtml(text).replace(new RegExp(`(${escaped})`, "gi"), "<mark>$1</mark>");
+      return text
+        .split(new RegExp(`(${escaped})`, "gi"))
+        .map((part, i) => (i % 2 === 1 ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)))
+        .join("");
     }
     return escapeHtml(text);
   };
