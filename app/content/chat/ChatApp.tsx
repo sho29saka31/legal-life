@@ -180,7 +180,11 @@ export default function ChatApp() {
             ...h,
             { id: `local-${Date.now()}`, question, answer: data.answer, category: data.category ?? null },
           ]);
-          setError("回答を表示していますが、履歴の保存に失敗しました。");
+          setError(
+            saveRes?.status === 409
+              ? "回答を表示していますが、保存できる履歴の上限(1,000件)に達したため保存していません。不要な履歴を削除してください。"
+              : "回答を表示していますが、履歴の保存に失敗しました。"
+          );
         }
       } else {
         const item: ChatItem = { id: Date.now().toString(), question, answer: data.answer, category: data.category ?? null };
