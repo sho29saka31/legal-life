@@ -2,6 +2,9 @@
 
 このセッションで把握している主要な変更履歴。日付が特定できないものは実施内容のみ記載。
 
+## 2026-12-05（AIチャットの回数制限をインスタンスをまたいで数える）
+- Fix: `api/chat` の回数制限を、Workers の Rate Limiting バインディングでも数えるようにした（IPごとに1分10回の `CHAT_LIMITER`、全体で1分30回の `CHAT_GLOBAL_LIMITER`）。これまでの制限はインスタンスごとのメモリだけだった
+
 ## 2026-12-05（連携未許可の人が /welcome を開くと往復し続ける問題を修正）
 - Fix: `requireAuth` は `/api/me` が 403（`link_required`）を返したとき、auth のログイン画面ではなく連携の画面（`/link?service=legal_life`）へ送るようにした。ログイン済みの人をログイン画面へ送ると、auth がすぐ return_to へ戻すため、/welcome とログイン画面を往復し続けていた
 

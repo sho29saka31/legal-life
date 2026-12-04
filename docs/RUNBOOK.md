@@ -83,7 +83,7 @@ alter default privileges in schema legal_life grant usage, select on sequences t
 
 ## 法令検索・AIチャットの429/503
 
-- `/api/chat` の429：IP単位10回/分の制限。503：`ai_chat` フラグがOFF。403（`ai_consent_required`）：AIへの送信の同意Cookieが無い。上記「法令検索が表示されない・AIチャットが応答しない」も参照
+- `/api/chat` の429：IP単位10回/分、またはサービス全体30回/分の制限（Rate Limiting バインディング `CHAT_LIMITER`・`CHAT_GLOBAL_LIMITER`）。503：`ai_chat` フラグがOFF。403（`ai_consent_required`）：AIへの送信の同意Cookieが無い。上記「法令検索が表示されない・AIチャットが応答しない」も参照
 
 ## ハンバーガーメニュー表示時にTabキーが背後の要素に反応する
 
@@ -109,5 +109,5 @@ alter default privileges in schema legal_life grant usage, select on sequences t
 
 1. 法令検索：e-Gov法令API（デジタル庁が提供する公開API）自体の障害・レート制限の可能性がある。`lib/lawSearch.ts`はAPIキー不要で直接エンドポイントを叩く実装のため、e-Gov側の障害情報は自前では確認できない（デジタル庁のお知らせ等を確認する）
 2. AIチャット：`GEMINI_API_KEY`がWorkerのシークレットに正しく設定されているか確認する。先頭のモデル（`gemini-3.5-flash-lite`）が応答しないときは `gemini-3.1-flash-lite` に切り替わる（各20秒）。両方失敗すると500
-3. AIチャットには1分間に10回のレート制限（`app/api/chat/route.ts`）があるため、短時間の連続失敗はこの制限に達している可能性がある
+3. AIチャットには、IPごとに1分間に10回、全体で1分間に30回のレート制限（`app/api/chat/route.ts`・`wrangler.jsonc`）があるため、短時間の連続失敗はこの制限に達している可能性がある
 4. 機能フラグ`ai_chat`がOFFになっていないか確認する
