@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import PopupLink from "./PopupLink";
 import type { Announcement } from "@/lib/announcements";
+import { AUTH_APP_URL } from "@/lib/authUrl";
+
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export default function Header({
   importantAnnouncements,
@@ -31,6 +34,26 @@ export default function Header({
       if (e.key === "Escape") {
         setOpen(false);
         buttonRef.current?.focus();
+        return;
+      }
+      // 開いている間は、Tab・Shift+Tab のフォーカス移動を「ハンバーガーボタン+メニュー項目」の中に閉じ込める
+      // (背後のページの要素へ移らないように)。ボタンも含めるので、Tab で戻ってボタンで閉じられる。
+      if (e.key !== "Tab") return;
+      const items = [
+        buttonRef.current,
+        ...Array.from(menuRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []),
+      ].filter((el): el is HTMLElement => !!el);
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = !!active && items.includes(active);
+      if (e.shiftKey && (active === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !inside)) {
+        e.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener("click", onDocClick);
@@ -86,7 +109,7 @@ export default function Header({
             <li className="mb-5"><Link href="/content/search" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">法令検索</Link></li>
             <li className="mb-5"><PopupLink onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">ニュース</PopupLink></li>
             <li className="mb-5"><hr className="border-t-2 border-black/15" /></li>
-            <li className="mb-5"><a href="https://auth.saka2931.jp/account" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">アカウント</a></li>
+            <li className="mb-5"><a href={`${AUTH_APP_URL}/account`} onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">アカウント</a></li>
             <li className="mb-5"><hr className="border-t-2 border-black/15" /></li>
             <li className="mb-5"><Link href="/info/about" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">サイト概要</Link></li>
             <li className="mb-5"><Link href="/info" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">お知らせ</Link></li>
