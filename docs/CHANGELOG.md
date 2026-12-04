@@ -2,6 +2,9 @@
 
 このセッションで把握している主要な変更履歴。日付が特定できないものは実施内容のみ記載。
 
+## 2026-12-05（AIチャットの回数制限をインスタンスをまたいで数える）
+- Fix: `api/chat` の回数制限を、Workers の Rate Limiting バインディングでも数えるようにした（IPごとに1分10回の `CHAT_LIMITER`、全体で1分30回の `CHAT_GLOBAL_LIMITER`）。これまでの制限はインスタンスごとのメモリだけだった
+
 ## 2026-12-03（独自のアクセスログを廃止）
 - Remove: 独自のアクセスログ（`components/AccessLogger.tsx`・`/api/access-log`・`legal_life.access_logs`）を廃止し、アクセス解析をGA4（GTM経由、Consent Mode v2）だけにした。Cookieを拒否した人まで記録しており、GA4と内容も重なっていたため。テーブルの削除は `supabase/migrations/20261203120000_drop_access_logs.sql`（**最後**に手動で適用。service・legal-life のデプロイは 2026-12-04 済み、status のデプロイはポリシーの効力発生 2026-12-11 07:41 JST の後、テーブルの削除はその後）。FAQ・README・docs の記述を合わせた（[ADR](ADR.md) ADR-013）
 
