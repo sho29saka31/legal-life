@@ -38,6 +38,7 @@
     "node": "26.x"
   },
   "overrides": {
-    "cookie": "0.7.2"
+    "cookie": "0.7.2",
+    "terser": "^5.51.4"
   }
 }
