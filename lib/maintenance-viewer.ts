@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // 合言葉は環境変数 MAINTENANCE_VIEWER_CODE(Worker のシークレット)。未設定のときは、この仕組みは無効。
 // Cookie には合言葉そのものではなく、合言葉を鍵にした HMAC-SHA256 を入れる(Cookie が漏れても合言葉は分からない)。
 // 照合はどちらも定数時間で行う。合言葉を変えると、発行済みの Cookie は自動で無効になる。
-const COOKIE = "maint-viewer";
+export const COOKIE = "maint-viewer";
 const LABEL = "maint-viewer:v1";
 
 function code(): string {
@@ -50,10 +50,15 @@ export async function maintenanceViewerRedirect(request: NextRequest): Promise<N
   return res;
 }
 
-/** 合言葉の Cookie を持っているか(メンテナンス表示を通り越してよいか)。 */
-export async function isMaintenanceViewer(request: NextRequest): Promise<boolean> {
+/** Cookie の値が正しい合言葉の HMAC か。 */
+export async function isViewerCookieValue(got: string | undefined): Promise<boolean> {
   const c = code();
-  const got = request.cookies.get(COOKIE)?.value;
   if (!c || !got) return false;
   return timingSafeEqual(got, await viewerToken(c));
 }
+
+/** 合言葉の Cookie を持っているか(メンテナンス表示を通り越してよいか)。 */
+export function isMaintenanceViewer(request: NextRequest): Promise<boolean> {
+  return isViewerCookieValue(request.cookies.get(COOKIE)?.value);
+}
+
