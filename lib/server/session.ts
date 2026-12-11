@@ -27,8 +27,12 @@ export async function getSessionUser(request: Request): Promise<SessionUser | nu
   return s.linked ? s.user : null;
 }
 
-/** 変更系の要求は、同じオリジンからのものだけ受け付ける(Cookie が .saka2931.jp 全体に届くため) */
+/**
+ * 変更系の要求は、同じオリジンからのものだけ受け付ける(Cookie が .saka2931.jp 全体に届くため)。
+ * Origin が無い要求は、ブラウザが同じオリジンからと示したとき(Sec-Fetch-Site: same-origin)だけ受け付ける。
+ */
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
-  return !origin || origin === new URL(request.url).origin;
+  if (origin) return origin === new URL(request.url).origin;
+  return request.headers.get("sec-fetch-site") === "same-origin";
 }
