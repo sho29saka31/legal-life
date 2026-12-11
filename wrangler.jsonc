@@ -22,7 +22,9 @@
   // AIチャットの回数制限(インスタンスをまたいで数える)。IPごとに1分10回、全体で1分30回
   "ratelimits": [
     { "name": "CHAT_LIMITER", "namespace_id": "2934", "simple": { "limit": 10, "period": 60 } },
-    { "name": "CHAT_GLOBAL_LIMITER", "namespace_id": "2935", "simple": { "limit": 30, "period": 60 } }
+    { "name": "CHAT_GLOBAL_LIMITER", "namespace_id": "2935", "simple": { "limit": 30, "period": 60 } },
+    // メンテナンス中の確認用の合言葉(?viewer=)の試行回数
+    { "name": "VIEWER_LIMITER", "namespace_id": "2962", "simple": { "limit": 5, "period": 60 } }
   ],
   // 緊急メンテナンスの写し(管理画面が書き、各サイトが読む。キー maintenance:<service>)
   "kv_namespaces": [{ "binding": "FLAGS", "id": "c918fb0af17f472c8fd4f6ef785cc1f4" }],
@@ -62,7 +64,8 @@
       // 名前空間は本番と分ける。workers.dev で公開されているため、無いと回数制限なしでAIを呼べてしまう)
       "ratelimits": [
         { "name": "CHAT_LIMITER", "namespace_id": "2944", "simple": { "limit": 10, "period": 60 } },
-        { "name": "CHAT_GLOBAL_LIMITER", "namespace_id": "2945", "simple": { "limit": 30, "period": 60 } }
+        { "name": "CHAT_GLOBAL_LIMITER", "namespace_id": "2945", "simple": { "limit": 30, "period": 60 } },
+        { "name": "VIEWER_LIMITER", "namespace_id": "2963", "simple": { "limit": 5, "period": 60 } }
       ],
       // 緊急メンテナンスの写し(管理画面が書き、各サイトが読む。キー maintenance:<service>)
       "kv_namespaces": [{ "binding": "FLAGS", "id": "861e462f3c3146bfa772a4ab85d1c852" }]
