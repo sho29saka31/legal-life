@@ -15,6 +15,14 @@ export default async function proxy(request: NextRequest) {
   const viewerRedirect = await maintenanceViewerRedirect(request);
   if (viewerRedirect) return viewerRedirect;
   if (await isMaintenanceViewer(request)) return NextResponse.next();
+  // 正式公開前のページ(学習・ニュース)は、合言葉の Cookie がなければ 404(存在も分からないようにする)。
+  // 各ページも lib/server/preview.ts の requireViewer() で同じ判定をする(二重化)。
+  if (/^\/content\/(study|news)(\/|$)/.test(request.nextUrl.pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/_not-found-preview";
+    url.search = "";
+    return NextResponse.rewrite(url, { status: 404, headers: { "X-Robots-Tag": "noindex" } });
+  }
   if (await isEmergencyMaintenanceActive()) {
     const url = request.nextUrl.clone();
     url.pathname = "/maintenance";

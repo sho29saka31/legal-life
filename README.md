@@ -22,8 +22,8 @@ This repository provides the source code, but reuse, copying, modification, and 
 |---|---|---|
 | 法令検索 | `/content/search` | 公開中。e-Gov法令API（APIキー不要）を利用 |
 | AIチャット | `/content/chat` | 公開中。Gemini APIを利用（サーバー側 `/api/chat` 経由のみ。APIキーは露出しない）。送信前にAIへの送信の同意が必要 |
-| 法令学習 | `/content/study` | 正式公開前 |
-| ニュース | `/content/news` | 正式公開前 |
+| 法令学習 | `/content/study` | 正式公開前。`?viewer=<合言葉>` で開いた人だけ見られる（それ以外は404）。記事は `data/study.ts` |
+| ニュース | `/content/news` | 正式公開前。`?viewer=<合言葉>` で開いた人だけ見られる（それ以外は404）。記事は `data/news.ts` |
 | お知らせ | `/info` `/info/details/[id]` | 公開中。ヘッダーバナーにも表示 |
 | サイト概要・FAQ・沿革 | `/info/about` `/info/faq` `/info/history` | 公開中（沿革は非公開） |
 | ウェルカム | `/welcome` | 要ログイン（初回ログイン後の案内） |
