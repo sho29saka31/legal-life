@@ -1,5 +1,7 @@
 import { cache } from "react";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { asInfraAnon } from "@/lib/server/db";
+import { cachedInfraRead, type CacheKv } from "@/lib/infra-cache-core";
 import { renderAnnouncementBody } from "@/lib/sanitizeHtml";
 
 export type Announcement = {
@@ -45,18 +47,21 @@ export const getAnnouncements = cache(async (): Promise<Announcement[]> => {
   return value;
 });
 
-async function fetchAnnouncements(): Promise<Announcement[]> {
-  // published_atが同一（同日移行データ等）の場合の並び順を安定させるため、created_at を副ソートキーにする。
-  // 時刻は、文字列(ISO)で受け取る(画面側の整形が文字列を前提にしているため)。
-  // 公開条件(有効かつ予約日時を過ぎたもの)は、DB 側の RLS に頼らずここでも明示する(service と同じ条件)。
-  const data = await asInfraAnon(
-    (sql) => sql<{ id: string; title: string; body: string; level: string; date_label: string | null; published_at: string; show_in_bar: boolean }[]>`
-      select id, title, body, level, date_label, to_jsonb(published_at) #>> '{}' as published_at, show_in_bar
-      from public.service_announcements
-      where 'legal_life' = any(services) and is_active = true and (scheduled_at is null or scheduled_at <= now())
-      order by published_at desc, created_at desc`,
-  );
+type AnnouncementRow = { id: string; title: string; body: string; level: string; date_label: string | null; published_at: string; show_in_bar: boolean };
 
+function flagsKv(): CacheKv | null {
+  try {
+    return ((getCloudflareContext().env as { FLAGS?: CacheKv }).FLAGS) ?? null;
+  } catch {
+    return null; // next dev など Cloudflare のコンテキストが無い場合(毎回 DB から読む)
+  }
+}
+
+// infra が眠れるように、DB の結果は KV に置き、変化が無いあいだは使い回す(lib/infra-cache-core.ts)
+const ANNOUNCEMENTS_KEY = "legal_life:announcements";
+
+async function fetchAnnouncements(): Promise<Announcement[]> {
+  const data = await cachedInfraRead<AnnouncementRow[]>(flagsKv(), ANNOUNCEMENTS_KEY, readAnnouncementRows, Date.now());
   return data.map((a) => ({
     id: a.id,
     title: a.title,
@@ -66,6 +71,21 @@ async function fetchAnnouncements(): Promise<Announcement[]> {
     level: a.level as Announcement["level"],
     showInBar: a.show_in_bar,
   }));
+}
+
+async function readAnnouncementRows(): Promise<AnnouncementRow[]> {
+  // published_atが同一（同日移行データ等）の場合の並び順を安定させるため、created_at を副ソートキーにする。
+  // 時刻は、文字列(ISO)で受け取る(画面側の整形が文字列を前提にしているため)。
+  // 公開条件(有効かつ予約日時を過ぎたもの)は、DB 側の RLS に頼らずここでも明示する(service と同じ条件)。
+  const data = await asInfraAnon(
+    (sql) => sql<AnnouncementRow[]>`
+      select id, title, body, level, date_label, to_jsonb(published_at) #>> '{}' as published_at, show_in_bar
+      from public.service_announcements
+      where 'legal_life' = any(services) and is_active = true and (scheduled_at is null or scheduled_at <= now())
+      order by published_at desc, created_at desc`,
+  );
+  // postgres の結果(配列に件数などが付いたもの)を、KV に置ける素の配列にする
+  return data.map((a) => ({ ...a }));
 }
 
 /**
