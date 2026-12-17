@@ -2,6 +2,9 @@
 
 このセッションで把握している主要な変更履歴。日付が特定できないものは実施内容のみ記載。
 
+## 2026-12-17（説明文書から認証サービスのドメイン名を外す）
+- Docs: README・docs・CLAUDE.md に書いていた認証サービスのドメイン名を「共通アカウントサービス（auth）」や `<AUTH_BASE_URL>` に置き換えた。公開リポジトリの説明文が検索のAIによる概要に引用されていたため。コードと動作は変更なし
+
 ## 2026-12-11（学習・ニュースの初期記事と、合言葉による限定公開）
 - Add: 法令学習の記事3本（日本国憲法のきほん、18歳で成人、クーリング・オフ）と、法令ニュース4本（共同親権などの改正民法の施行、自転車の青切符、スマホソフトウェア競争促進法の全面施行、拘禁刑の施行）を追加。記事は `data/study.ts`・`data/news.ts` に1件足すだけで一覧と記事ページ（`/content/study/<slug>`・`/content/news/<slug>`）に出る。各記事に出典（e-Gov法令検索・省庁のページ）と確認日、法的助言ではない旨の注意書きを付けた
 - Change: 学習・ニュースは正式公開前のため、メンテナンス確認用と同じ合言葉（`?viewer=<合言葉>` で発行される `maint-viewer` Cookie）を持つ人だけに見せる。持っていなければ proxy が 404（`X-Robots-Tag: noindex`）を返し、各ページも `requireViewer()` で 404 にする。題名などのメタデータも Cookie がなければ出さない。正式公開するときは `proxy.ts` の判定と各ページの `requireViewer()` を消す
@@ -97,7 +100,7 @@
 - `CLAUDE.md` にponytail（怠け者のシニア開発者）規約を導入し、Phase D移行で残った未使用コードを削除
 
 ## 2026-09-16（認証機能のauthアプリへの一元化、Phase D）
-- ログイン・サインアップ・パスワード再設定・MFA・パスキー・端末管理・アクティビティ履歴・アカウント削除を `auth.saka2931.jp` へ完全移管。legal-lifeの `/account/*` 一式を削除し、`requireAuth()` は auth への転送のみに（ADR-010）。表示名は auth の `/api/profile` 経由（`lib/auth/profile.ts`）
+- ログイン・サインアップ・パスワード再設定・MFA・パスキー・端末管理・アクティビティ履歴・アカウント削除を共通アカウントサービス（auth）へ完全移管。legal-lifeの `/account/*` 一式を削除し、`requireAuth()` は auth への転送のみに（ADR-010）。表示名は auth の `/api/profile` 経由（`lib/auth/profile.ts`）
 - `AuthSessionWatcher` を新設（`auth_app.sessions` にこの端末を登録・監視。旧 `SessionWatcher` の後継）
 - 会員向け通知メール（`/api/mail`・`lib/mail/resend.ts`）機能を削除。アプリからのメール送信は無くなった
 - `service_role` に `legal_life` スキーマの権限が無かった点を修正（`20260916094500`）
@@ -108,7 +111,7 @@
 - `robots.txt` を追加し、正式公開前ページのクロールを抑制（#34）
 
 ## 2026-09-15
-- アカウント削除(予約制)機能をauthアプリ(`auth.saka2931.jp`)へ移設。`/account/delete`は外部リンクへのリダイレクトに変更。**下記「既知の問題」にあった実削除未実装の問題は、auth側に猶予期間経過後の削除を実行するpg_cron+APIルートを新設したことで解消済み**
+- アカウント削除(予約制)機能をauthアプリへ移設。`/account/delete`は外部リンクへのリダイレクトに変更。**下記「既知の問題」にあった実削除未実装の問題は、auth側に猶予期間経過後の削除を実行するpg_cron+APIルートを新設したことで解消済み**
 - 全リポジトリ横断セキュリティ監査（security-reviewスキル）で発見・修正:
   - **[Medium]** `api/chat/route.ts`のレート制限がX-Forwarded-Forの先頭要素（クライアントが自由に付与できる値）をキーにしており、リクエストごとにランダムなIPを送るだけで無効化できた。改ざん不可な`x-vercel-forwarded-for`に切り替え
   - **[Medium]** お知らせ本文（`service_announcements.body`）を無サニタイズで`dangerouslySetInnerHTML`していた。書き込みは管理コンソール経由のみだが、多層防御として`isomorphic-dompurify`でサニタイズ
