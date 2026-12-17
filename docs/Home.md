@@ -4,7 +4,7 @@
 
 リポジトリの [README](../README.md) に収まらない詳細ドキュメントをここにまとめている。Wikiで管理していたページ群をそのまま `docs/` に取り込んだ（[ADR](ADR.md) ADR-012）。リポジトリは現在公開しているため、ここにも秘密の値や内部専用の情報は書かない。ページ名はWiki時代と同じ。
 
-> **現行仕様の見方**：ログイン・アカウント関連は `auth.saka2931.jp` に移管済み。以降の変更は [CHANGELOG](CHANGELOG.md) が最新、実装済みの現在の姿は [Architecture](ARCHITECTURE.md)。
+> **現行仕様の見方**：ログイン・アカウント関連は共通アカウントサービス（auth）に移管済み。以降の変更は [CHANGELOG](CHANGELOG.md) が最新、実装済みの現在の姿は [Architecture](ARCHITECTURE.md)。
 
 ## 目的別ガイド
 

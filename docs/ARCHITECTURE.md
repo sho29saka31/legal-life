@@ -2,7 +2,7 @@
 
 ## 概要
 
-`legal-life.saka2931.jp` は、法令の学習・相談を身近にすることを目指す法令学習・検索・AIチャットサイト。Next.js(App Router) + TypeScript + Tailwind CSSで構築され、Cloudflare Workers（`@opennextjs/cloudflare`）で動く。データベースは Neon(PostgreSQL)で、Cloudflare Hyperdrive 経由でサーバー側だけが接続する。**ログイン・アカウント管理は `auth.saka2931.jp` に一元化されており、legal-life自身は認証画面・アカウント画面を持たない。**
+`legal-life.saka2931.jp` は、法令の学習・相談を身近にすることを目指す法令学習・検索・AIチャットサイト。Next.js(App Router) + TypeScript + Tailwind CSSで構築され、Cloudflare Workers（`@opennextjs/cloudflare`）で動く。データベースは Neon(PostgreSQL)で、Cloudflare Hyperdrive 経由でサーバー側だけが接続する。**ログイン・アカウント管理は共通アカウントサービス（auth）に一元化されており、legal-life自身は認証画面・アカウント画面を持たない。**
 
 ## システム構成図（論理）
 
@@ -28,7 +28,7 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
     ├── /maintenance       メンテナンス表示 (503)
     ├── 404 / 500          not-found.tsx / error.tsx / global-error.tsx
     │
-    ├── アカウント操作 ──▶ https://auth.saka2931.jp/account など (ヘッダーのリンクで遷移)
+    ├── アカウント操作 ──▶ <AUTH_BASE_URL>/account など (ヘッダーのリンクで遷移)
     │
     ├── ログイン状態の確認 (lib/server/session.ts)
     │     Cookie(.saka2931.jp、auth が発行)をそのまま auth の /api/service-session に転送して確認。
@@ -41,7 +41,7 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
           └─ RLS: maintenance_lockdown (緊急メンテナンス時に anon/authenticated を拒否)
 
 他システムとの連携:
-   auth.saka2931.jp ── ログイン/登録/MFA/パスキー/アカウント削除、セッション確認 (/api/service-session)、表示名 (GET /api/profile)
+   共通アカウントサービス（auth） ── ログイン/登録/MFA/パスキー/アカウント削除、セッション確認 (/api/service-session)、表示名 (GET /api/profile)
    saka2931-infra (Neon、読み取り専用) ── Hyperdrive バインディング INFRA、anon ロール・read only
      ├─ feature_flags         (緊急メンテナンス・ai_chat)
      └─ service_announcements (お知らせ)

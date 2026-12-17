@@ -16,7 +16,7 @@
 
 ## プロジェクト概要
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS で構築された法令学習・相談サイト。Cloudflare Workers(`@opennextjs/cloudflare`、設定は`wrangler.jsonc`)で動き、データベースはNeon(PostgreSQL)をCloudflare Hyperdrive経由で使用(`lib/server/db.ts`)。sporive・authと`saka2931-service`のデータベースを共有し、Cookieドメイン`.saka2931.jp`でログインセッションを共有(SSO)している。**ログイン・アカウント機能は`auth.saka2931.jp`に一元化されており、このリポジトリには認証画面・アカウント画面がない**(ログイン状態はサーバー側が auth の`/api/service-session`に問い合わせて確認し、未ログインは`requireAuth()`が`return_to`付きで転送する)。
+Next.js 16 (App Router) + TypeScript + Tailwind CSS で構築された法令学習・相談サイト。Cloudflare Workers(`@opennextjs/cloudflare`、設定は`wrangler.jsonc`)で動き、データベースはNeon(PostgreSQL)をCloudflare Hyperdrive経由で使用(`lib/server/db.ts`)。sporive・authと`saka2931-service`のデータベースを共有し、Cookieドメイン`.saka2931.jp`でログインセッションを共有(SSO)している。**ログイン・アカウント機能は共通アカウントサービス（auth）に一元化されており、このリポジトリには認証画面・アカウント画面がない**(ログイン状態はサーバー側が auth の`/api/service-session`に問い合わせて確認し、未ログインは`requireAuth()`が`return_to`付きで転送する)。
 
 ドキュメントはGitHub Wikiではなく**リポジトリ内の `docs/`** で管理する(目次: `docs/Home.md`)。**このリポジトリは公開(public)なので、コード・docs・コミットに秘密の値(APIキー・合言葉・接続文字列など)や内部専用の情報を書かない。**
 

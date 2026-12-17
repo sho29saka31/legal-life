@@ -32,13 +32,13 @@ This repository provides the source code, but reuse, copying, modification, and 
 
 ### アカウント機能について
 
-**ログイン・新規登録・パスワード再設定・多要素認証（TOTP）・パスキー・ログイン端末の管理・アクティビティ履歴・アカウント削除は、すべて `auth.saka2931.jp` が提供します。** legal-life自身にはアカウント画面がなく、未ログインで要ログインページを開くと `auth.saka2931.jp/login?return_to=<元のURL>` へ転送され、認証後に戻ります。ヘッダーの「アカウント」も auth の `/account` へのリンクです。
+**ログイン・新規登録・パスワード再設定・多要素認証（TOTP）・パスキー・ログイン端末の管理・アクティビティ履歴・アカウント削除は、すべて共通アカウントサービス（auth）が提供します。** legal-life自身にはアカウント画面がなく、未ログインで要ログインページを開くと `<AUTH_BASE_URL>/login?return_to=<元のURL>` へ転送され、認証後に戻ります。ヘッダーの「アカウント」も auth の `/account` へのリンクです。
 
 ## saka2931.jpドメインとの連携
 
 | 連携先 | 内容 |
 |---|---|
-| `auth.saka2931.jp` | 認証・アカウント管理。`.saka2931.jp` スコープのCookieでセッションを共有（SSO）。ログイン状態はサーバー側が auth の `/api/service-session` に問い合わせて確認。表示名は auth の `GET /api/profile` 経由 |
+|共通アカウントサービス（auth）| 認証・アカウント管理。`.saka2931.jp` スコープのCookieでセッションを共有（SSO）。ログイン状態はサーバー側が auth の `/api/service-session` に問い合わせて確認。表示名は auth の `GET /api/profile` 経由 |
 | `saka2931-infra`（Neon） | `service_announcements`・`feature_flags` を読み取り専用（Hyperdrive `INFRA` 経由、`anon` ロール）で参照 |
 | [service](https://github.com/sho29saka31/saka2931-service)（`saka2931.jp`） | プライバシーポリシー・利用規約・Cookie・免責・お問い合わせ（`/law/*` と `/info/contact` は `https://saka2931.jp` の同名ページへリダイレクト） |
 | [status](https://github.com/sho29saka31/saka2931-status) | 稼働状況の公開ページ（500・メンテナンス画面からリンク） |
@@ -91,7 +91,7 @@ npm run build
 npm run preview:cf   # Cloudflare Workers の環境（wrangler）で動作確認
 ```
 
-ローカルの `next dev` では Hyperdrive が無いため、DBへは `LOCAL_DATABASE_URL`・`LOCAL_INFRA_DATABASE_URL` で接続します。ログインは `auth.saka2931.jp` に転送されます。Cookieのドメインが `.saka2931.jp` のため、ローカル開発ではログイン状態を再現できません（本番/staging 環境で確認）。外部サービスの設定は [docs/User-Guide.md](docs/User-Guide.md)、デプロイは [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) を参照してください。
+ローカルの `next dev` では Hyperdrive が無いため、DBへは `LOCAL_DATABASE_URL`・`LOCAL_INFRA_DATABASE_URL` で接続します。ログインは共通アカウントサービス（auth）に転送されます。Cookieのドメインが `.saka2931.jp` のため、ローカル開発ではログイン状態を再現できません（本番/staging 環境で確認）。外部サービスの設定は [docs/User-Guide.md](docs/User-Guide.md)、デプロイは [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) を参照してください。
 
 ## ドキュメント
 

@@ -1,6 +1,6 @@
 # API（legal&life）
 
-legal-life自身が公開するRoute Handlerは下表のとおり（`app/api/`）。ログイン・アカウント関連のAPIは auth（`auth.saka2931.jp`）側にある。
+legal-life自身が公開するRoute Handlerは下表のとおり（`app/api/`）。ログイン・アカウント関連のAPIは共通アカウントサービス（auth）側にある。
 
 | エンドポイント | 認証 | 内容 |
 |---|---|---|
@@ -47,10 +47,10 @@ legal-life自体にはお問い合わせ用APIを持たない。`saka2931.jp/con
 
 ## 認証との境界
 
-- 未ログインでログイン必須ページへ来た場合、`requireAuth()` が `https://auth.saka2931.jp/login?return_to=<現在のURL>` へ転送する（`return_to` の検証は auth の `resolveReturnTo()`）
-- ヘッダーの「アカウント」は `https://auth.saka2931.jp/account` へのリンク
-- ログイン状態：サーバーが auth の `GET https://auth.saka2931.jp/api/service-session?service=legal_life` に Cookie を転送して確認（`lib/server/session.ts`。接続先は `AUTH_BASE_URL` で変更可、staging は auth の staging）。失敗時は未ログイン扱い
-- 表示名：auth の `GET https://auth.saka2931.jp/api/profile`（`lib/auth/profile.ts`、`credentials: "include"`、失敗時は `null`）
+- 未ログインでログイン必須ページへ来た場合、`requireAuth()` が `<AUTH_BASE_URL>/login?return_to=<現在のURL>` へ転送する（`return_to` の検証は auth の `resolveReturnTo()`）
+- ヘッダーの「アカウント」は `<AUTH_BASE_URL>/account` へのリンク
+- ログイン状態：サーバーが auth の `GET <AUTH_BASE_URL>/api/service-session?service=legal_life` に Cookie を転送して確認（`lib/server/session.ts`。接続先は `AUTH_BASE_URL` で変更可、staging は auth の staging）。失敗時は未ログイン扱い
+- 表示名：auth の `GET <AUTH_BASE_URL>/api/profile`（`lib/auth/profile.ts`、`credentials: "include"`、失敗時は `null`）
 - 端末管理：`AuthSessionWatcher` が `/api/auth-session` 経由で `auth_app.sessions` に自端末を upsert し、60秒ごとに `should_logout` を確認（DBへは本人として `authenticated` ロールで接続し、RLSも効く）
 
 専用のカスタム認証APIは持たず、authアプリの仕様に従う。
