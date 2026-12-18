@@ -7,6 +7,8 @@ import { STUDY_ARTICLES, findStudyArticle, lessonsOf, quizCount } from "@/data/s
 import ContentNotice, { SourceList } from "@/components/ContentNotice";
 import CourseProgress from "@/components/study/CourseProgress";
 import LessonList from "@/components/study/LessonList";
+import CourseIcon from "@/components/study/CourseIcon";
+import { IconArrowLeft } from "@/components/icons";
 
 export const dynamicParams = false;
 
@@ -32,16 +34,15 @@ export default async function StudyCoursePage({ params }: Props) {
   return (
     <>
       <div className="max-w-3xl mx-auto px-4 py-8">
-        <Link href="/content/study" className="text-sm font-bold text-primary-dark hover:underline">
-          ← コースの一覧へ
+        <Link href="/content/study" className="inline-flex items-center gap-1 text-sm font-bold text-primary-dark hover:underline">
+          <IconArrowLeft className="w-4 h-4" aria-hidden="true" />
+          コースの一覧へ
         </Link>
 
         <header className="mt-4 rounded-3xl overflow-hidden bg-white border border-gray-200 shadow-sm">
           <div className="px-6 py-7 text-white" style={{ background: `linear-gradient(135deg, ${a.color}, ${a.color}cc)` }}>
             <div className="flex items-center gap-4">
-              <span className="text-6xl" aria-hidden="true">
-                {a.emoji}
-              </span>
+              <CourseIcon icon={a.icon} className="w-16 h-16 flex-none" />
               <div>
                 <span className="inline-block text-xs font-bold bg-white/25 rounded-full px-2.5 py-0.5">{a.level}</span>
                 <h1 className="text-2xl font-bold mt-1 leading-snug">{a.title}</h1>

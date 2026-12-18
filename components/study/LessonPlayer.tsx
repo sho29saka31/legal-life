@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Slide } from "@/data/study";
 import { markLessonDone } from "@/lib/studyProgress";
+import { IconArrowLeft, IconArrowRight, IconBook, IconCheckCircle, IconCircle, IconCircleX, IconCross, IconSparkles, IconTrophy } from "@/components/icons";
 
 type Props = {
   slug: string;
@@ -59,8 +60,9 @@ export default function LessonPlayer(p: Props) {
     <div className="min-h-[70vh] pb-28" ref={topRef}>
       <header className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-gray-200">
         <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
-          <Link href={`/content/study/${p.slug}`} className="flex-none text-gray-500 hover:text-gray-800 text-sm font-bold" aria-label="レッスンをやめて、コースに戻る">
-            ✕ やめる
+          <Link href={`/content/study/${p.slug}`} className="flex-none inline-flex items-center gap-1 text-gray-500 hover:text-gray-800 text-sm font-bold" aria-label="レッスンをやめて、コースに戻る">
+            <IconCross className="w-4 h-4" aria-hidden="true" />
+            やめる
           </Link>
           <div className="flex-1 h-3 rounded-full bg-gray-200 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, backgroundColor: p.color }} />
@@ -118,8 +120,9 @@ export default function LessonPlayer(p: Props) {
             )}
             {slide.kind === "quote" && (
               <blockquote className="rounded-xl p-5 border-l-8 bg-gray-50" style={{ borderColor: p.color }}>
-                <p className="text-sm font-bold mb-2" style={{ color: p.color }}>
-                  📖 {slide.cite}
+                <p className="text-sm font-bold mb-2 flex items-center gap-1.5" style={{ color: p.color }}>
+                  <IconBook className="w-4 h-4 flex-none" aria-hidden="true" />
+                  {slide.cite}
                 </p>
                 <p className="leading-9" style={{ whiteSpace: "pre-line" }}>
                   {slide.text}
@@ -154,8 +157,8 @@ export default function LessonPlayer(p: Props) {
                         >
                           <span className="inline-block w-6 text-gray-400 font-bold">{["A", "B", "C", "D"][i]}</span>
                           {c}
-                          {isRight && <span className="ml-2">⭕</span>}
-                          {isWrong && <span className="ml-2">❌</span>}
+                          {isRight && <IconCircle className="inline-block ml-2 w-5 h-5 align-text-bottom text-green-600" strokeWidth={3} aria-label="正解" />}
+                          {isWrong && <IconCircleX className="inline-block ml-2 w-5 h-5 align-text-bottom text-red-500" strokeWidth={2.5} aria-label="不正解" />}
                         </button>
                       </li>
                     );
@@ -167,7 +170,10 @@ export default function LessonPlayer(p: Props) {
                   )}
                   {picked !== null && (
                     <div className="mt-4 rounded-xl bg-green-50 border border-green-200 p-4">
-                      <p className="font-bold text-green-700 mb-1">{wrong.length === 0 ? "🎉 正解!" : "正解です!"}</p>
+                      <p className="font-bold text-green-700 mb-1 flex items-center gap-1.5">
+                        {wrong.length === 0 ? <IconSparkles className="w-5 h-5" aria-hidden="true" /> : <IconCheckCircle className="w-5 h-5" aria-hidden="true" />}
+                        {wrong.length === 0 ? "正解!" : "正解です!"}
+                      </p>
                       <p className="leading-8 text-[#333]">{slide.quiz.explanation}</p>
                     </div>
                   )}
@@ -179,9 +185,7 @@ export default function LessonPlayer(p: Props) {
 
         {finished && (
           <section className="bg-white rounded-2xl border-2 border-gray-200 p-7 text-center shadow-sm">
-            <p className="text-5xl" aria-hidden="true">
-              🎉
-            </p>
+            <IconSparkles className="w-16 h-16 mx-auto" style={{ color: p.color }} strokeWidth={1.5} aria-hidden="true" />
             <h2 className="text-2xl font-bold mt-3">レッスン完了!</h2>
             {quizTotal > 0 && (
               <p className="mt-2 text-gray-600">
@@ -190,12 +194,14 @@ export default function LessonPlayer(p: Props) {
             )}
             <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
               {p.nextHref ? (
-                <Link href={p.nextHref} className="rounded-full px-6 py-3 font-bold text-white" style={{ backgroundColor: p.color }}>
+                <Link href={p.nextHref} className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-bold text-white" style={{ backgroundColor: p.color }}>
                   次のレッスンへ{p.nextTitle ? `: ${p.nextTitle}` : ""}
+                  <IconArrowRight className="w-5 h-5 flex-none" aria-hidden="true" />
                 </Link>
               ) : (
-                <Link href={`/content/study/${p.slug}`} className="rounded-full px-6 py-3 font-bold text-white" style={{ backgroundColor: p.color }}>
-                  🏆 コースをクリア! 出典を見る
+                <Link href={`/content/study/${p.slug}`} className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-bold text-white" style={{ backgroundColor: p.color }}>
+                  <IconTrophy className="w-5 h-5" aria-hidden="true" />
+                  コースをクリア! 出典を見る
                 </Link>
               )}
               <Link href={`/content/study/${p.slug}`} className="rounded-full px-6 py-3 font-bold border-2 border-gray-300 hover:bg-gray-50">
@@ -213,18 +219,30 @@ export default function LessonPlayer(p: Props) {
               type="button"
               onClick={() => (setWrong([]), setPicked(null), setStep((s) => Math.max(0, s - 1)))}
               disabled={step === 0}
-              className="rounded-full px-5 py-3 font-bold border-2 border-gray-300 disabled:opacity-30"
+              className="inline-flex items-center gap-1 rounded-full px-5 py-3 font-bold border-2 border-gray-300 disabled:opacity-30"
             >
-              ← 戻る
+              <IconArrowLeft className="w-5 h-5" aria-hidden="true" />
+              戻る
             </button>
             <button
               type="button"
               onClick={go}
               disabled={!canNext}
-              className="flex-1 rounded-full px-6 py-3 font-bold text-white disabled:opacity-40 transition"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-bold text-white disabled:opacity-40 transition"
               style={{ backgroundColor: p.color }}
             >
-              {canNext ? (step === p.slides.length - 1 ? "レッスンを終える" : "次へ →") : "答えを選んでください"}
+              {canNext ? (
+                step === p.slides.length - 1 ? (
+                  "レッスンを終える"
+                ) : (
+                  <>
+                    次へ
+                    <IconArrowRight className="w-5 h-5" aria-hidden="true" />
+                  </>
+                )
+              ) : (
+                "答えを選んでください"
+              )}
             </button>
           </div>
         </div>

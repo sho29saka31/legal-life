@@ -21,8 +21,8 @@ export type StudyArticle = {
   color: string;
   /** コースの難しさ。 */
   level: "入門" | "基礎";
-  /** 一覧のカードに出す絵文字。 */
-  emoji: string;
+  /** 一覧・コースの見出しに出すアイコン(components/study/CourseIcon.tsx)。 */
+  icon: "scroll" | "graduation" | "shield";
   title: string;
   /** 一覧に出す1〜2文の説明。 */
   summary: string;
@@ -43,7 +43,7 @@ export const STUDY_ARTICLES: StudyArticle[] = [
     slug: "constitution-of-japan",
     color: "#2563eb",
     level: "基礎",
-    emoji: "📜",
+    icon: "scroll",
     title: "日本国憲法のきほん",
     summary: "日本国憲法の三つの基本原理と、暮らしに関わりの深い条文を、原文を見ながら確かめます。",
     checkedAt: "2026-12-11",
@@ -133,7 +133,7 @@ export const STUDY_ARTICLES: StudyArticle[] = [
     slug: "adult-at-18",
     color: "#ea580c",
     level: "入門",
-    emoji: "🎓",
+    icon: "graduation",
     title: "18歳で成人 何が変わる?",
     summary: "2022年4月から成年年齢は18歳です。18歳でできるようになること、20歳のまま変わらないこと、契約で気をつけたいことをまとめます。",
     checkedAt: "2026-12-11",
@@ -192,7 +192,7 @@ export const STUDY_ARTICLES: StudyArticle[] = [
     slug: "cooling-off",
     color: "#059669",
     level: "入門",
-    emoji: "🛡️",
+    icon: "shield",
     title: "クーリング・オフのしくみ",
     summary: "訪問販売や電話勧誘で結んだ契約は、一定の期間内なら理由を言わずにやめられます。期間・やり方・使えない場合をまとめます。",
     checkedAt: "2026-12-11",

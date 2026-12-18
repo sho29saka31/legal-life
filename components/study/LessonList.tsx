@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useProgress } from "@/lib/studyProgress";
+import { IconCheck } from "@/components/icons";
 
 export type LessonRow = { index: number; title: string; slides: number; quizzes: number };
 
@@ -26,7 +27,7 @@ export default function LessonList({ slug, color, lessons }: { slug: string; col
                 style={{ backgroundColor: r ? "#16a34a" : color }}
                 aria-hidden="true"
               >
-                {r ? "✓" : l.index + 1}
+                {r ? <IconCheck className="w-6 h-6" strokeWidth={3} /> : l.index + 1}
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block font-bold leading-snug">{l.title}</span>

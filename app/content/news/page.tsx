@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import ContentNotice from "@/components/ContentNotice";
 import KindBadge from "@/components/KindBadge";
+import { IconArrowRight, IconNewspaper } from "@/components/icons";
 import { isViewer, requireViewer } from "@/lib/server/preview";
 import { NEWS_SORTED, formatDate, type NewsItem } from "@/data/news";
 
@@ -36,7 +37,10 @@ export default async function NewsPage() {
       <div className="max-w-4xl mx-auto px-4 py-8">
         <header className="flex items-end justify-between border-b-4 border-primary pb-3 mb-6">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold">📰 法令ニュース</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
+              <IconNewspaper className="w-8 h-8 text-primary-dark" aria-hidden="true" />
+              法令ニュース
+            </h1>
             <p className="text-sm text-gray-600 mt-1">法令の改正・制定・施行を、出典とあわせてお伝えします。</p>
           </div>
         </header>
@@ -55,7 +59,10 @@ export default async function NewsPage() {
               </p>
               <h2 className="text-xl sm:text-2xl font-bold mt-3 leading-snug">{top.title}</h2>
               <p className="mt-3 leading-8 text-gray-700">{top.summary}</p>
-              <p className="mt-4 text-sm font-bold text-primary-dark">続きを読む →</p>
+              <p className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary-dark">
+                続きを読む
+                <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+              </p>
             </div>
           </Link>
         )}

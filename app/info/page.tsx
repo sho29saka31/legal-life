@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { getAnnouncements, formatSimpleDate } from "@/lib/announcements";
+import { IconArrowRight } from "@/components/icons";
 
 export const metadata: Metadata = pageMetadata({
   title: "お知らせ",
@@ -24,7 +25,10 @@ export default async function InfoPage() {
           href="https://saka2931.jp/news"
           className="inline-block rounded-full border border-[#7ddce8] bg-[#f0fbfc] px-5 py-2 text-sm font-bold text-[#0076a3] transition-colors hover:bg-[#7ddce8] hover:text-white"
         >
-          全サービスのお知らせを見る →
+          <span className="inline-flex items-center gap-1.5">
+            全サービスのお知らせを見る
+            <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+          </span>
         </a>
       </p>
       <div className="max-w-[900px] mx-auto bg-white rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.08)] p-5">

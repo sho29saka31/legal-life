@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { getAnnouncements, formatSimpleDate } from "@/lib/announcements";
 import PopupLink from "@/components/PopupLink";
+import { IconArrowRight } from "@/components/icons";
 
 // 管理画面から追加されたお知らせを反映するため、ビルド時に固定せず
 // リクエスト時に取得する。
@@ -49,7 +50,10 @@ export default async function HomePage() {
           </p>
           <div className="text-right mt-5">
             <Link href="/info/about" className="text-[#0076a3] text-sm no-underline">
-              &rarr; 詳細を見る
+              <span className="inline-flex items-center gap-1">
+                <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+                詳細を見る
+              </span>
             </Link>
           </div>
         </section>
@@ -73,7 +77,10 @@ export default async function HomePage() {
           </div>
           <div className="text-right mt-5">
             <Link href="/content" className="text-[#0076a3] text-sm no-underline">
-              &rarr; 詳細を見る
+              <span className="inline-flex items-center gap-1">
+                <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+                詳細を見る
+              </span>
             </Link>
           </div>
         </section>
@@ -107,7 +114,10 @@ export default async function HomePage() {
           </div>
           <div className="text-right mt-5">
             <Link href="/info" className="text-[#0076a3] text-sm no-underline">
-              &rarr; 詳細を見る
+              <span className="inline-flex items-center gap-1">
+                <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+                詳細を見る
+              </span>
             </Link>
           </div>
         </section>

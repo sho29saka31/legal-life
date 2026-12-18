@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { IconChevronUp } from "@/components/icons";
 
 // 旧important.jsの「TOPに戻るボタン」相当
 export default function ScrollTopButton() {
@@ -25,7 +26,7 @@ export default function ScrollTopButton() {
         show ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-5"
       }`}
     >
-      ▲
+      <IconChevronUp className="w-6 h-6" aria-hidden="true" />
     </button>
   );
 }

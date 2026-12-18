@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import ContentNotice from "@/components/ContentNotice";
 import CourseProgress from "@/components/study/CourseProgress";
+import CourseIcon from "@/components/study/CourseIcon";
+import { IconBook } from "@/components/icons";
 import { isViewer, requireViewer } from "@/lib/server/preview";
 import { STUDY_ARTICLES, lessonsOf, quizCount } from "@/data/study";
 
@@ -23,9 +25,7 @@ export default async function StudyPage() {
     <>
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="rounded-3xl bg-white border border-gray-200 p-6 sm:p-8 mb-8 text-center shadow-sm">
-          <p className="text-4xl" aria-hidden="true">
-            📚
-          </p>
+          <IconBook className="w-12 h-12 mx-auto text-primary-dark" strokeWidth={1.6} aria-hidden="true" />
           <h1 className="text-2xl sm:text-3xl font-bold mt-2">法令学習</h1>
           <p className="text-gray-600 mt-3 leading-relaxed">
             暮らしに関わりの深い法令を、スライドを1枚ずつ読み進めて、練習問題で確かめながら学びます。
@@ -46,9 +46,7 @@ export default async function StudyPage() {
                   style={{ ["--c" as string]: a.color }}
                 >
                   <div className="px-5 py-6 text-white flex items-center gap-4" style={{ background: `linear-gradient(135deg, ${a.color}, ${a.color}cc)` }}>
-                    <span className="text-5xl" aria-hidden="true">
-                      {a.emoji}
-                    </span>
+                    <CourseIcon icon={a.icon} className="w-14 h-14 flex-none" />
                     <div>
                       <span className="inline-block text-xs font-bold bg-white/25 rounded-full px-2.5 py-0.5">{a.level}</span>
                       <h2 className="text-xl font-bold mt-1 leading-snug">{a.title}</h2>
