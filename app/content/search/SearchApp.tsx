@@ -10,7 +10,7 @@ import {
   searchLaws,
   type LawSummary,
 } from "@/lib/lawSearch";
-import { IconSearch } from "@/components/icons";
+import { IconChevronLeft, IconChevronRight, IconCross, IconSearch } from "@/components/icons";
 
 function escapeHtml(s: string): string {
   const div = document.createElement("div");
@@ -171,7 +171,7 @@ export default function SearchApp() {
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xl leading-none"
                 onClick={() => setInput("")}
               >
-                &times;
+                <IconCross className="w-5 h-5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -308,13 +308,19 @@ function Pagination({
   return (
     <div className="flex items-center justify-between text-sm my-3">
       <button className="border border-gray-300 rounded-lg px-3 py-1.5 disabled:opacity-40" disabled={!hasPrev} onClick={() => onPage(offset - LIMIT)}>
-        ◀ 前の20件
+        <span className="inline-flex items-center gap-1">
+          <IconChevronLeft className="w-4 h-4" aria-hidden="true" />
+          前の20件
+        </span>
       </button>
       <span className="text-gray-500">
         {totalCount.toLocaleString()}件中 {start}〜{end}件 ({currentPageNum} / {lastPageNum} ページ)
       </span>
       <button className="border border-gray-300 rounded-lg px-3 py-1.5 disabled:opacity-40" disabled={!hasNext} onClick={() => onPage(offset + LIMIT)}>
-        次の20件 ▶
+        <span className="inline-flex items-center gap-1">
+          次の20件
+          <IconChevronRight className="w-4 h-4" aria-hidden="true" />
+        </span>
       </button>
     </div>
   );

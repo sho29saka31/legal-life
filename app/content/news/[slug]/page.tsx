@@ -6,6 +6,7 @@ import { isViewer, requireViewer } from "@/lib/server/preview";
 import { NEWS_ITEMS, NEWS_SORTED, findNews, formatDate } from "@/data/news";
 import ContentNotice, { SourceList } from "@/components/ContentNotice";
 import KindBadge from "@/components/KindBadge";
+import { IconArrowRight, IconCheckCircle, IconChevronRight } from "@/components/icons";
 
 export const dynamicParams = false;
 
@@ -34,7 +35,7 @@ export default async function NewsArticlePage({ params }: Props) {
           <Link href="/content/news" className="font-bold text-primary-dark hover:underline">
             法令ニュース
           </Link>
-          <span className="mx-2">›</span>
+          <IconChevronRight className="inline-block w-4 h-4 mx-1 align-text-bottom" aria-hidden="true" />
           <span>{n.kind}</span>
         </nav>
 
@@ -60,7 +61,8 @@ export default async function NewsArticlePage({ params }: Props) {
             {n.points && (
               <section className="mt-8 rounded-2xl bg-gray-50 border border-gray-200 p-5 sm:p-6">
                 <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-                  <span aria-hidden="true">✅</span> ポイント
+                  <IconCheckCircle className="w-6 h-6 text-primary-dark" aria-hidden="true" />
+                  ポイント
                 </h2>
                 <ol className="space-y-4">
                   {n.points.map((p, i) => {
@@ -103,8 +105,9 @@ export default async function NewsArticlePage({ params }: Props) {
               ))}
             </ul>
             <p className="mt-4 text-center">
-              <Link href="/content/news" className="font-bold text-primary-dark hover:underline">
-                ニュースの一覧へ →
+              <Link href="/content/news" className="inline-flex items-center gap-1 font-bold text-primary-dark hover:underline">
+                ニュースの一覧へ
+                <IconArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </p>
           </section>
