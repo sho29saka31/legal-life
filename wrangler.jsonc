@@ -58,6 +58,12 @@
         "issues": { "enabled": true }
       },
       "placement": { "region": "aws:ap-northeast-1" },
+      // AIチャットの回数制限(本番と同じ回数。ratelimits は env に引き継がれないため、ここにも書く。
+      // 名前空間は本番と分ける。workers.dev で公開されているため、無いと回数制限なしでAIを呼べてしまう)
+      "ratelimits": [
+        { "name": "CHAT_LIMITER", "namespace_id": "2944", "simple": { "limit": 10, "period": 60 } },
+        { "name": "CHAT_GLOBAL_LIMITER", "namespace_id": "2945", "simple": { "limit": 30, "period": 60 } }
+      ],
       // 緊急メンテナンスの写し(管理画面が書き、各サイトが読む。キー maintenance:<service>)
       "kv_namespaces": [{ "binding": "FLAGS", "id": "861e462f3c3146bfa772a4ab85d1c852" }]
     }
