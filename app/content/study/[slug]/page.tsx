@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { isViewer, requireViewer } from "@/lib/server/preview";
-import { STUDY_ARTICLES, findStudyArticle } from "@/data/study";
+import { STUDY_ARTICLES, findStudyArticle, lessonsOf, quizCount } from "@/data/study";
 import ContentNotice, { SourceList } from "@/components/ContentNotice";
+import CourseProgress from "@/components/study/CourseProgress";
+import LessonList from "@/components/study/LessonList";
 
 export const dynamicParams = false;
 
@@ -21,73 +23,49 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ title: a.title, path: `/content/study/${a.slug}`, description: a.summary, index: false });
 }
 
-export default async function StudyArticlePage({ params }: Props) {
+export default async function StudyCoursePage({ params }: Props) {
   await requireViewer();
   const a = findStudyArticle((await params).slug);
   if (!a) notFound();
+  const lessons = lessonsOf(a);
+  const quizzes = lessons.reduce((n, l) => n + quizCount(l), 0);
   return (
     <>
-      <article className="max-w-3xl mx-auto px-4 py-8">
-        <Link href="/content/study" className="text-sm text-primary-dark underline">
-          ← 法令学習の一覧へ
+      <div className="max-w-3xl mx-auto px-4 py-8">
+        <Link href="/content/study" className="text-sm font-bold text-primary-dark hover:underline">
+          ← コースの一覧へ
         </Link>
-        <h1 className="text-2xl font-bold mt-4">{a.title}</h1>
-        <p className="text-gray-600 mt-2 leading-relaxed">{a.summary}</p>
 
-        {a.sections.map((s) => (
-          <section key={s.heading} className="mt-8">
-            <h2 className="text-xl font-bold border-l-4 border-primary pl-3 mb-3">{s.heading}</h2>
-            {s.paragraphs?.map((p) => (
-              <p key={p} className="leading-loose text-[#333] mb-3">
-                {p}
-              </p>
-            ))}
-            {s.list && (
-              <ul className="list-disc pl-6 space-y-1.5 leading-relaxed mb-3">
-                {s.list.map((li) => (
-                  <li key={li}>{li}</li>
-                ))}
-              </ul>
-            )}
-            {s.table && (
-              <div className="overflow-x-auto mb-3">
-                <table className="w-full text-sm border-collapse">
-                  <thead>
-                    <tr>
-                      {s.table[0].map((h) => (
-                        <th key={h} className="text-left bg-gray-50 border border-gray-200 px-3 py-2">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {s.table.slice(1).map((row) => (
-                      <tr key={row[0]}>
-                        {row.map((c, i) => (
-                          <td key={i} className="border border-gray-200 px-3 py-2 align-top">
-                            {c}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        <header className="mt-4 rounded-3xl overflow-hidden bg-white border border-gray-200 shadow-sm">
+          <div className="px-6 py-7 text-white" style={{ background: `linear-gradient(135deg, ${a.color}, ${a.color}cc)` }}>
+            <div className="flex items-center gap-4">
+              <span className="text-6xl" aria-hidden="true">
+                {a.emoji}
+              </span>
+              <div>
+                <span className="inline-block text-xs font-bold bg-white/25 rounded-full px-2.5 py-0.5">{a.level}</span>
+                <h1 className="text-2xl font-bold mt-1 leading-snug">{a.title}</h1>
               </div>
-            )}
-            {s.quotes?.map((q) => (
-              <blockquote key={q.cite} className="bg-[#f5fcfe] border border-primary/30 rounded-lg p-4 my-3">
-                <p className="text-sm font-bold text-primary-dark mb-1">{q.cite}</p>
-                <p className="text-sm leading-loose" style={{ whiteSpace: "pre-line" }}>
-                  {q.text}
-                </p>
-              </blockquote>
-            ))}
-          </section>
-        ))}
+            </div>
+          </div>
+          <div className="p-6">
+            <p className="leading-8 text-[#333]">{a.summary}</p>
+            <p className="text-sm text-gray-500 mt-2">
+              全{lessons.length}レッスン ・ 練習問題{quizzes}問 ・ 目安 {Math.max(3, Math.round(lessons.reduce((n, l) => n + l.slides.length, 0) * 0.6))}分
+            </p>
+            <CourseProgress slug={a.slug} total={lessons.length} color={a.color} className="mt-4" />
+          </div>
+        </header>
+
+        <h2 className="text-lg font-bold mt-8 mb-3">レッスン</h2>
+        <LessonList
+          slug={a.slug}
+          color={a.color}
+          lessons={lessons.map((l) => ({ index: l.index, title: l.title, slides: l.slides.length, quizzes: quizCount(l) }))}
+        />
 
         <SourceList sources={a.sources} checkedAt={a.checkedAt} />
-      </article>
+      </div>
       <ContentNotice />
     </>
   );

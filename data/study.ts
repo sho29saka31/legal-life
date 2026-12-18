@@ -17,6 +17,12 @@ export type StudySection = {
 
 export type StudyArticle = {
   slug: string;
+  /** コースの色(一覧・コースの見出し・レッスンの進み具合に使う)。 */
+  color: string;
+  /** コースの難しさ。 */
+  level: "入門" | "基礎";
+  /** 一覧のカードに出す絵文字。 */
+  emoji: string;
   title: string;
   /** 一覧に出す1〜2文の説明。 */
   summary: string;
@@ -35,6 +41,9 @@ const EGOV = {
 export const STUDY_ARTICLES: StudyArticle[] = [
   {
     slug: "constitution-of-japan",
+    color: "#2563eb",
+    level: "基礎",
+    emoji: "📜",
     title: "日本国憲法のきほん",
     summary: "日本国憲法の三つの基本原理と、暮らしに関わりの深い条文を、原文を見ながら確かめます。",
     checkedAt: "2026-12-11",
@@ -122,6 +131,9 @@ export const STUDY_ARTICLES: StudyArticle[] = [
   },
   {
     slug: "adult-at-18",
+    color: "#ea580c",
+    level: "入門",
+    emoji: "🎓",
     title: "18歳で成人 何が変わる?",
     summary: "2022年4月から成年年齢は18歳です。18歳でできるようになること、20歳のまま変わらないこと、契約で気をつけたいことをまとめます。",
     checkedAt: "2026-12-11",
@@ -178,6 +190,9 @@ export const STUDY_ARTICLES: StudyArticle[] = [
   },
   {
     slug: "cooling-off",
+    color: "#059669",
+    level: "入門",
+    emoji: "🛡️",
     title: "クーリング・オフのしくみ",
     summary: "訪問販売や電話勧誘で結んだ契約は、一定の期間内なら理由を言わずにやめられます。期間・やり方・使えない場合をまとめます。",
     checkedAt: "2026-12-11",
@@ -238,3 +253,31 @@ export const STUDY_ARTICLES: StudyArticle[] = [
 export function findStudyArticle(slug: string): StudyArticle | undefined {
   return STUDY_ARTICLES.find((a) => a.slug === slug);
 }
+
+// ---- レッスン(各セクションが1レッスン。段落・箇条書き・表・条文の引用を、1枚ずつのスライドにする) ----
+
+import { STUDY_QUIZZES, type Quiz } from "./studyQuiz";
+
+export type Slide =
+  | { kind: "text"; text: string }
+  | { kind: "list"; items: string[] }
+  | { kind: "table"; rows: string[][] }
+  | { kind: "quote"; cite: string; text: string }
+  | { kind: "quiz"; quiz: Quiz };
+
+export type Lesson = { index: number; title: string; slides: Slide[] };
+
+export function lessonsOf(a: StudyArticle): Lesson[] {
+  return a.sections.map((s, index) => {
+    const slides: Slide[] = [
+      ...(s.paragraphs ?? []).map((text): Slide => ({ kind: "text", text })),
+      ...(s.list ? [{ kind: "list", items: s.list } as Slide] : []),
+      ...(s.table ? [{ kind: "table", rows: s.table } as Slide] : []),
+      ...(s.quotes ?? []).map((q): Slide => ({ kind: "quote", cite: q.cite, text: q.text })),
+      ...(STUDY_QUIZZES[a.slug]?.[index] ?? []).map((quiz): Slide => ({ kind: "quiz", quiz })),
+    ];
+    return { index, title: s.heading, slides };
+  });
+}
+
+export const quizCount = (l: Lesson) => l.slides.filter((s) => s.kind === "quiz").length;
