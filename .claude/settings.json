@@ -11,8 +11,8 @@
             "source": {
               "source": "github",
               "repo": "DietrichGebert/ponytail",
-              "ref": "v4.13.0",
-              "sha": "08e952d7a8057a57ce561ff1330d093fd92eec67"
+              "ref": "v5.4.0",
+              "sha": "4b36f09c2754e7663f93afe1ee8b79b684e59356"
             }
           }
         ]
