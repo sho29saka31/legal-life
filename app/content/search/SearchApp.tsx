@@ -105,7 +105,8 @@ export default function SearchApp() {
       const html = data.law_full_text ? parseLawNode(data.law_full_text, highlight) : "<p>法令本文が見つかりません</p>";
       setDetailHtml((prev) => ({ ...prev, [lawId]: html }));
     } catch (e) {
-      setDetailHtml((prev) => ({ ...prev, [lawId]: `<div class="text-red-600">エラー: ${e instanceof Error ? e.message : String(e)}</div>` }));
+      // エラーの文言は、外から来た文字を含みうるので、HTML として解釈させない
+      setDetailHtml((prev) => ({ ...prev, [lawId]: `<div class="text-red-600">エラー: ${escapeHtml(e instanceof Error ? e.message : String(e))}</div>` }));
     } finally {
       setDetailLoading(null);
     }

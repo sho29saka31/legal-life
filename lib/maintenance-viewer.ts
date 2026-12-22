@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isEdgeRateLimited } from "@/lib/edgeRateLimit";
 
 // メンテナンス中でも、運営者だけがサイトを確認できる仕組み。
 // URL に `?viewer=<合言葉>` を付けてアクセスすると、セッション Cookie(ブラウザを閉じると失効)を
@@ -42,7 +43,11 @@ export async function viewerToken(secret: string): Promise<string> {
 export async function maintenanceViewerRedirect(request: NextRequest): Promise<NextResponse | null> {
   const c = code();
   const given = request.nextUrl.searchParams.get("viewer");
-  if (!c || given === null || !timingSafeEqual(given, c)) return null;
+  if (!c || given === null) return null;
+  // 合言葉の総当たりを防ぐため、同じ接続元からの試行は 1 分に 5 回まで(超えたら、合っていても通さない)
+  const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  if (await isEdgeRateLimited("VIEWER_LIMITER", `viewer:${ip}`)) return null;
+  if (!timingSafeEqual(given, c)) return null;
   const url = request.nextUrl.clone();
   url.searchParams.delete("viewer");
   const res = NextResponse.redirect(url);

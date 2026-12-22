@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isEdgeRateLimited } from "@/lib/edgeRateLimit";
 import { getFeatureFlag } from "@/lib/feature-flags";
+import { getSessionUser } from "@/lib/server/session";
 
 // 使うモデルの順番。先頭が高負荷で応答しないとき(2026/11/28 に gemini-3.5-flash が 30 秒以上応答せず 503 になった)は、次のモデルに切り替える
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"] as const;
@@ -147,10 +148,16 @@ export async function POST(req: NextRequest) {
   }
 
   const ip = getClientIp(req);
+  // 全体の上限は、ログインしている人と、していない人で分けて数える(ログインしていない少数の接続元から全体の枠を使い切られても、
+  // ログインしている人は使えるように)。ログインしている人は、アカウントごとにも数える
+  // isRateLimited は呼ぶたびに1回と数えるので、1度だけ呼ぶ
+  const memoryLimited = isRateLimited(ip);
+  const user = memoryLimited ? null : await getSessionUser(req).catch(() => null);
   if (
-    isRateLimited(ip) ||
+    memoryLimited ||
     (ip !== "unknown" && (await isEdgeRateLimited("CHAT_LIMITER", `chat:${ip}`))) ||
-    (await isEdgeRateLimited("CHAT_GLOBAL_LIMITER", "chat:all"))
+    (user !== null && (await isEdgeRateLimited("CHAT_LIMITER", `chat:u:${user.id}`))) ||
+    (await isEdgeRateLimited("CHAT_GLOBAL_LIMITER", user ? "chat:all:user" : "chat:all"))
   ) {
     return NextResponse.json(
       { error: "リクエストが多すぎます。しばらく待ってから再度お試しください。" },

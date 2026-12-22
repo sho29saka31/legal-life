@@ -21,12 +21,20 @@ async function registerSession(): Promise<boolean> {
       localStorage.setItem(SESSION_KEY, sid);
     }
     const ua = parseUA();
-    const res = await fetch("/api/auth-session", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: sid, browser: ua.browser, os: ua.os, device: ua.device }),
-    });
+    const post = (id: string) =>
+      fetch("/api/auth-session", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, browser: ua.browser, os: ua.os, device: ua.device }),
+      });
+    let res = await post(sid);
+    if (res.status === 409) {
+      // この端末の id が、前にログインしていた別のアカウントのもの。新しい id で登録し直す(強制ログアウトの対象にするため)
+      sid = crypto.randomUUID();
+      localStorage.setItem(SESSION_KEY, sid);
+      res = await post(sid);
+    }
     return res.ok; // 401 は未ログイン(何もしない)
   } catch {
     return false;
