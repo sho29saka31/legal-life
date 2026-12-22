@@ -91,7 +91,7 @@ export default function WelcomePage() {
           サイトを利用する
         </Link>
         <div className="mt-4">
-          <a href={`${AUTH_APP_URL}/account`} className="text-sm text-primary-dark font-semibold">
+          <a href={`${AUTH_APP_URL}/account`} target="_blank" rel="noopener noreferrer" className="text-sm text-primary-dark font-semibold">
             アカウント設定を確認する
           </a>
         </div>
