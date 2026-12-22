@@ -45,7 +45,7 @@ export default function ErrorPage({
         </div>
         {showStatusLink && (
           <p className="mt-6 text-sm">
-            <a href="https://status.saka2931.jp" className="text-[#666] underline hover:text-primary-dark">
+            <a href="https://status.saka2931.jp" target="_blank" rel="noopener noreferrer" className="text-[#666] underline hover:text-primary-dark">
               サービスの稼働状況を確認する
             </a>
           </p>

@@ -2,7 +2,7 @@
 
 ## 概要
 
-`legal-life.saka2931.jp` は、法令の学習・相談を身近にすることを目指す法令学習・検索・AIチャットサイト。Next.js(App Router) + TypeScript + Tailwind CSSで構築され、Cloudflare Workers（`@opennextjs/cloudflare`）で動く。データベースは Neon(PostgreSQL)で、Cloudflare Hyperdrive 経由でサーバー側だけが接続する。**ログイン・アカウント管理は `auth.saka2931.jp` に一元化されており、legal-life自身は認証画面・アカウント画面を持たない。**
+`legal-life.saka2931.jp` は、法令の学習・相談を身近にすることを目指す法令学習・検索・AIチャットサイト。Next.js(App Router) + TypeScript + Tailwind CSSで構築され、Cloudflare Workers（`@opennextjs/cloudflare`）で動く。データベースは Neon(PostgreSQL)で、Cloudflare Hyperdrive 経由でサーバー側だけが接続する。**ログイン・アカウント管理は共通アカウントサービス（auth）に一元化されており、legal-life自身は認証画面・アカウント画面を持たない。**
 
 ## システム構成図（論理）
 
@@ -28,7 +28,7 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
     ├── /maintenance       メンテナンス表示 (503)
     ├── 404 / 500          not-found.tsx / error.tsx / global-error.tsx
     │
-    ├── アカウント操作 ──▶ https://auth.saka2931.jp/account など (ヘッダーのリンクで遷移)
+    ├── アカウント操作 ──▶ <AUTH_BASE_URL>/account など (ヘッダーのリンクで遷移)
     │
     ├── ログイン状態の確認 (lib/server/session.ts)
     │     Cookie(.saka2931.jp、auth が発行)をそのまま auth の /api/service-session に転送して確認。
@@ -41,7 +41,7 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
           └─ RLS: maintenance_lockdown (緊急メンテナンス時に anon/authenticated を拒否)
 
 他システムとの連携:
-   auth.saka2931.jp ── ログイン/登録/MFA/パスキー/アカウント削除、セッション確認 (/api/service-session)、表示名 (GET /api/profile)
+   共通アカウントサービス（auth） ── ログイン/登録/MFA/パスキー/アカウント削除、セッション確認 (/api/service-session)、表示名 (GET /api/profile)
    saka2931-infra (Neon、読み取り専用) ── Hyperdrive バインディング INFRA、anon ロール・read only
      ├─ feature_flags         (緊急メンテナンス・ai_chat)
      └─ service_announcements (お知らせ)
@@ -55,7 +55,7 @@ Next.js (Cloudflare Workers / OpenNext, App Router)
 - **認証はauthアプリに委譲**：legal-lifeが持つのは「ログイン状態を auth に問い合わせる」（`lib/server/session.ts`。auth の `/api/service-session?service=legal_life` に Cookie を転送し、利用者と「legal-life との連携を本人が許可しているか」を受け取る。許可していない利用者はログイン済みでも利用者として扱わない）と、「未ログインなら auth へ `return_to` 付きで転送」（`lib/auth/requireAuth.ts`。`/api/me` が 401/403 なら転送）だけ。表示名は `lib/auth/profile.ts` が auth の `/api/profile` を `credentials: "include"` で呼んで読み取る（[ADR](ADR.md) ADR-010）
 - **SSO**：CookieドメインはSporive・authと同一の`.saka2931.jp`。auth が発行したセッションCookieを、legal-life のサーバーが auth に問い合わせて検証する
 - **認証状態の判定はRoute Handler**：`/api/me`・`/api/chat-history`・`/api/auth-session` がリクエストごとに auth へ問い合わせる。proxy ではセッションを扱わない（CPU時間の節約）。ログイン必須ページは現在 `/welcome` のみで、`requireAuth()` が未ログインを auth へ転送する
-- **proxy（旧middleware）は緊急メンテナンスの判定のみ**：有効化されると、静的アセット・`/api`・`/admin`・`/maintenance`・`robots.txt`・`sitemap.xml` 以外の全ページについて、URLを変えずに `/maintenance` の内容をHTTP 503（`Retry-After: 600`）で返す（200のままだと外形監視が正常と判定するため）。稼働状況ページ（status）には「legal-lifeの緊急メンテナンス」が自動で出入りする。判定に失敗した場合は「止めない」側に倒れる（フェイルオープン）。運営者は `?viewer=<合言葉>` を付けて開くと、ブラウザを閉じるまで有効なCookieが発行され、メンテナンス中もサイトを確認できる（`lib/maintenance-viewer.ts`。合言葉は `MAINTENANCE_VIEWER_CODE`、未設定なら無効）
+- **proxy（旧middleware）は緊急メンテナンスの判定のみ**：有効化されると、静的アセット・`/api`・`/admin`・`/maintenance`・`robots.txt`・`sitemap.xml` 以外の全ページについて、URLを変えずに `/maintenance` の内容をHTTP 503（`Retry-After: 600`）で返す（200のままだと外形監視が正常と判定するため）。稼働状況ページ（status）には「legal-lifeの緊急メンテナンス」が自動で出入りする。判定に失敗した場合は「止めない」側に倒れる（フェイルオープン）。運営者は `?viewer=<合言葉>` を付けて開くと、ブラウザを閉じるまで有効なCookieが発行され、メンテナンス中もサイトを確認できる（`lib/maintenance-viewer.ts`。合言葉は `MAINTENANCE_VIEWER_CODE`、未設定なら無効）。正式公開前の学習・ニュース（`/content/study`・`/content/news`）も、この Cookie がなければ proxy が 404 を返す（各ページも `lib/server/preview.ts` の `requireViewer()` で同じ判定をする二重化）
 - **緊急メンテナンスの二重化**：ページ転送に加え、`saka2931-service` のRLS（`maintenance_lockdown`）が anon/authenticated の直接アクセスを拒否する。管理者（`legal_life.is_admin()`）とservice_roleは対象外（[ADR](ADR.md) ADR-011）
 - **端末管理**：`AuthSessionWatcher` が `/api/auth-session` 経由で `auth_app.sessions` にこの端末を登録し、60秒ごとに強制ログアウトの指示（`should_logout`）を確認する。authの「ログイン中のデバイス」から強制ログアウトされると auth のログイン画面へ送る（旧 `SessionWatcher` の後継）
 - **お問い合わせ・プライバシーポリシー・利用規約の集約**：`service.saka2931.jp`に一本化し、`/law/*`・`/info/contact` は互換リダイレクトのみ

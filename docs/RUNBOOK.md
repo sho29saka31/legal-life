@@ -31,7 +31,7 @@ alter default privileges in schema legal_life grant usage, select on sequences t
 ## SSO（auth・Sporiveとのセッション共有）が効いていない
 
 1. Cookie を発行するのは auth（ドメイン `.saka2931.jp`）。legal-life は Cookie を読み書きせず、サーバー側（`lib/server/session.ts`）がそのまま auth の `/api/service-session?service=legal_life` に転送して確認する
-2. 転送先は `AUTH_BASE_URL`（未設定時は `https://auth.saka2931.jp`。staging は auth の staging）。auth が応答しない・5秒で応答が無い場合は未ログイン扱いになる
+2. 転送先は `AUTH_BASE_URL`（未設定時は本番の共通アカウントサービス（コード内の既定値）。staging は auth の staging）。auth が応答しない・5秒で応答が無い場合は未ログイン扱いになる
 3. ログイン済みでも、legal-life との連携を本人が許可していなければ `/api/me` は403（`link_required`）になり、利用者として扱わない
 
 ## お知らせが表示されない・更新されない
@@ -62,9 +62,9 @@ alter default privileges in schema legal_life grant usage, select on sequences t
 
 ## ログインできない・ログイン画面に飛ばされ続ける
 
-ログイン・登録・MFA・パスキー・パスワード再設定は **auth.saka2931.jp** の機能。legal-life側で確認すること：
+ログイン・登録・MFA・パスキー・パスワード再設定は **共通アカウントサービス（auth）** の機能。legal-life側で確認すること：
 
-1. `/welcome` など要ログインページを未ログインで開くと `https://auth.saka2931.jp/login?return_to=...` へ転送されるか（`lib/auth/requireAuth.ts`）
+1. `/welcome` など要ログインページを未ログインで開くと `<AUTH_BASE_URL>/login?return_to=...` へ転送されるか（`lib/auth/requireAuth.ts`）
 2. ログイン後に戻ってきても再度転送される → `/api/me` が401/403を返している。auth の `/api/service-session` に届いているか（`AUTH_BASE_URL`）、legal-life との連携を許可しているか、ブラウザがCookieを拒否していないか
 3. 表示名が空 → auth の `GET /api/profile` が応答しているか（`lib/auth/profile.ts` は失敗時 `null`）。CORSエラーなら authの許可リスト（`https://legal-life.saka2931.jp`）を確認
 4. ヘッダーの「アカウント」は auth の `/account` へのリンク（legal-life内にアカウント画面は無い）

@@ -81,6 +81,7 @@ export default function SitemapPage() {
                   <Link
                     key={l.label}
                     href={l.href}
+                    {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     className="flex items-center gap-2 text-sm text-[#444] bg-[#fafafa] rounded-md px-3 py-2.5 transition-all duration-200 hover:bg-[#E6F9FC] hover:text-primary-dark hover:-translate-y-0.5"
                   >
                     <l.icon className="w-4 h-4 shrink-0" />

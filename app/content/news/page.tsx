@@ -1,60 +1,96 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { IconSearch } from "@/components/icons";
+import ContentNotice from "@/components/ContentNotice";
+import KindBadge from "@/components/KindBadge";
+import { IconArrowRight, IconNewspaper } from "@/components/icons";
+import { isViewer, requireViewer } from "@/lib/server/preview";
+import { NEWS_SORTED, formatDate, type NewsItem } from "@/data/news";
 
-export const metadata: Metadata = pageMetadata({
-  title: "法令ニュース",
-  path: "/content/news",
-  description:
-    "法令の制定・改正に関する最新ニュースを、暮らしや仕事への影響とあわせてわかりやすく解説する予定のページです(正式公開前)。新しい法律や改正内容を効率よく把握できるようにします。",
-  index: false,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  if (!(await isViewer())) return {};
+  return pageMetadata({
+    title: "法令ニュース",
+    path: "/content/news",
+    description:
+      "法令の制定・改正・施行に関するニュースを、暮らしや仕事への影響とあわせてわかりやすく解説するページです(正式公開前)。",
+    index: false,
+  });
+}
 
-// 元サイトの news.js は空実装で機能未提供のため、見た目のみを移植している(検索・データ取得ロジックは別途対応予定)。
-export default function NewsPage() {
+/** 月ごとに、新しい順で並べる。 */
+function byMonth(items: NewsItem[]): [string, NewsItem[]][] {
+  const m = new Map<string, NewsItem[]>();
+  for (const n of items) {
+    const [y, mo] = n.date.split("-").map(Number);
+    const key = `${y}年${mo}月`;
+    m.set(key, [...(m.get(key) ?? []), n]);
+  }
+  return [...m];
+}
+
+export default async function NewsPage() {
+  await requireViewer();
+  const [top, ...rest] = NEWS_SORTED;
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold">最新法令ニュース</h1>
-        <p className="text-sm text-gray-500 mt-2">
-          最新の法令の改定・制定情報をこのページでは配信しています。
-          <br />
-          ぜひこのページで分かりやすく詳しく最新の法令情報を学んでみませんか?
-        </p>
+    <>
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <header className="flex items-end justify-between border-b-4 border-primary pb-3 mb-6">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
+              <IconNewspaper className="w-8 h-8 text-primary-dark" aria-hidden="true" />
+              法令ニュース
+            </h1>
+            <p className="text-sm text-gray-600 mt-1">法令の改正・制定・施行を、出典とあわせてお伝えします。</p>
+          </div>
+        </header>
+
+        {top && (
+          <Link
+            href={`/content/news/${top.slug}`}
+            className="block bg-white rounded-2xl border border-gray-200 overflow-hidden mb-8 shadow-sm transition hover:shadow-xl"
+          >
+            <div className="h-2 bg-primary" />
+            <div className="p-6 sm:p-8">
+              <p className="flex items-center gap-2 text-sm text-gray-500">
+                <span className="font-bold text-primary-dark">最新</span>
+                <KindBadge kind={top.kind} />
+                <time dateTime={top.date}>{formatDate(top.date)}</time>
+              </p>
+              <h2 className="text-xl sm:text-2xl font-bold mt-3 leading-snug">{top.title}</h2>
+              <p className="mt-3 leading-8 text-gray-700">{top.summary}</p>
+              <p className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary-dark">
+                続きを読む
+                <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+              </p>
+            </div>
+          </Link>
+        )}
+
+        {byMonth(rest).map(([month, items]) => (
+          <section key={month} className="mb-8">
+            <h2 className="text-sm font-bold text-gray-600 mb-3 flex items-center gap-3">
+              <span>{month}</span>
+              <span className="flex-1 h-px bg-gray-300" />
+            </h2>
+            <ul className="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-200 overflow-hidden shadow-sm">
+              {items.map((n) => (
+                <li key={n.slug}>
+                  <Link href={`/content/news/${n.slug}`} className="block px-5 py-4 transition hover:bg-[#f2fbfd]">
+                    <p className="flex items-center gap-2 text-xs text-gray-500">
+                      <KindBadge kind={n.kind} />
+                      <time dateTime={n.date}>{formatDate(n.date)}</time>
+                    </p>
+                    <h3 className="font-bold text-lg mt-1 leading-snug">{n.title}</h3>
+                    <p className="text-sm text-gray-600 mt-1 leading-7 line-clamp-2">{n.summary}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
-
-      <div className="bg-white border border-gray-200 rounded-xl p-5">
-        <div className="relative mb-4">
-          <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            className="w-full border border-gray-300 rounded-full pl-10 pr-4 py-2.5 text-sm"
-            placeholder="キーワードを入力してください"
-            disabled
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-4 mb-4 text-sm">
-          <label className="flex items-center gap-2">
-            ニュースタイプ:
-            <select className="border border-gray-300 rounded-sm px-2 py-1" disabled>
-              <option>すべて</option>
-            </select>
-          </label>
-          <label className="flex items-center gap-2">
-            並び替え:
-            <select className="border border-gray-300 rounded-sm px-2 py-1" disabled>
-              <option>指定なし</option>
-            </select>
-          </label>
-        </div>
-
-        <button className="bg-primary text-white font-bold rounded-lg px-6 py-2.5 text-sm opacity-60 cursor-not-allowed" disabled>
-          検索
-        </button>
-      </div>
-
-      <p className="text-center text-sm text-gray-400 mt-6">この機能は現在準備中です。</p>
-    </div>
+      <ContentNotice />
+    </>
   );
 }

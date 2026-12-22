@@ -7,11 +7,11 @@ Cloudflare Workers（`@opennextjs/cloudflare`）で動く。設定は `wrangler.
 | `HYPERDRIVE` | バインディング（Hyperdrive） | `saka2931-service`（Neon）への接続。利用者ごとのデータを扱うため**キャッシュ無効**の設定。`lib/server/db.ts` | ○ |
 | `INFRA` | バインディング（Hyperdrive） | `saka2931-infra`（Neon）への接続。お知らせ・機能フラグ（緊急メンテナンス含む）の読み取り専用（`anon` ロール） | ○ |
 | `GEMINI_API_KEY` | シークレット | Gemini API（サーバー専用、`/api/chat`のみで参照） | ○ |
-| `MAINTENANCE_VIEWER_CODE` | シークレット | 緊急メンテナンス中に運営者がサイトを確認するための合言葉（`?viewer=<合言葉>`、`lib/maintenance-viewer.ts`）。未設定ならこの仕組みは無効 | — |
-| `AUTH_BASE_URL` | 変数 | ログイン状態を問い合わせる auth のURL（`lib/server/session.ts`）。未設定時は `https://auth.saka2931.jp`。staging は `wrangler.jsonc` で auth の staging を指定 | — |
+| `MAINTENANCE_VIEWER_CODE` | シークレット | 緊急メンテナンス中に運営者がサイトを確認するための合言葉（`?viewer=<合言葉>`、`lib/maintenance-viewer.ts`）。正式公開前の学習・ニュース（`/content/study`・`/content/news`）も、この合言葉で開いた人だけが見られる。未設定ならこの仕組みは無効（学習・ニュースは誰にも見えない） | — |
+| `AUTH_BASE_URL` | 変数 | ログイン状態を問い合わせる auth のURL（`lib/server/session.ts`）。未設定時は本番の共通アカウントサービス（コード内の既定値）。staging は `wrangler.jsonc` で auth の staging を指定 | — |
 | `ENVIRONMENT` | 変数 | `wrangler.jsonc` の staging にだけ `staging` を設定（コードからは参照していない） | — |
 | `NEXT_PUBLIC_SITE_URL` | ビルド時 | サイトの本番URL(メタデータ・サイトマップ・robots生成に使用)。`https://legal-life.saka2931.jp`。未設定時は同URLにフォールバック | ○ |
-| `NEXT_PUBLIC_AUTH_BASE_URL` | ビルド時 | 画面のリンクとブラウザからの fetch が向く auth のURL（`lib/authUrl.ts`）。未設定時は `https://auth.saka2931.jp`。staging をビルドするときは auth の staging（サーバー側の `AUTH_BASE_URL` と同じ値）を設定する | staging のみ |
+| `NEXT_PUBLIC_AUTH_BASE_URL` | ビルド時 | 画面のリンクとブラウザからの fetch が向く auth のURL（`lib/authUrl.ts`）。未設定時は本番の共通アカウントサービス（コード内の既定値）。staging をビルドするときは auth の staging（サーバー側の `AUTH_BASE_URL` と同じ値）を設定する | staging のみ |
 | `NEXT_PUBLIC_GTM_CONTAINER_ID` | ビルド時 | Google Tag ManagerのコンテナID。未設定時はGTM自体を読み込まない | ○ |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | ビルド時 | GA4測定ID。Cookie拒否時の既存GA Cookie削除にのみ使用 | ○ |
 
@@ -34,7 +34,7 @@ Cloudflare Workers（`@opennextjs/cloudflare`）で動く。設定は `wrangler.
 | Neon | `saka2931-infra`(読み取り専用) | 機能フラグ・お知らせ |
 | Cloudflare Workers | `legal-life`（staging は `legal-life-staging`） | ホスティング(`legal-life.saka2931.jp`。staging は workers.dev) |
 | Cloudflare Hyperdrive | `HYPERDRIVE` / `INFRA`（本番・staging で別のID） | Neon への接続 |
-| auth | `auth.saka2931.jp` | ログイン・アカウント管理(legal-lifeから転送)、ログイン状態の確認 |
+| auth |共通アカウントサービス（auth）| ログイン・アカウント管理(legal-lifeから転送)、ログイン状態の確認 |
 
 ## 削除済みの環境変数（ダッシュボードに残っていても動作に影響しない）
 

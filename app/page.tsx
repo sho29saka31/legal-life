@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { getAnnouncements, formatSimpleDate } from "@/lib/announcements";
 import PopupLink from "@/components/PopupLink";
+import { IconArrowRight } from "@/components/icons";
 
 // 管理画面から追加されたお知らせを反映するため、ビルド時に固定せず
 // リクエスト時に取得する。
@@ -49,7 +50,10 @@ export default async function HomePage() {
           </p>
           <div className="text-right mt-5">
             <Link href="/info/about" className="text-[#0076a3] text-sm no-underline">
-              &rarr; 詳細を見る
+              <span className="inline-flex items-center gap-1">
+                <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+                詳細を見る
+              </span>
             </Link>
           </div>
         </section>
@@ -73,7 +77,10 @@ export default async function HomePage() {
           </div>
           <div className="text-right mt-5">
             <Link href="/content" className="text-[#0076a3] text-sm no-underline">
-              &rarr; 詳細を見る
+              <span className="inline-flex items-center gap-1">
+                <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+                詳細を見る
+              </span>
             </Link>
           </div>
         </section>
@@ -98,7 +105,7 @@ export default async function HomePage() {
                 </span>
                 <span className="flex-1 sm:pl-2">{a.title}</span>
                 <span className="w-full sm:w-24 shrink-0 text-right sm:text-center">
-                  <a href={`https://saka2931.jp/news/${a.id}`} className="text-[#0076a3]">
+                  <a href={`https://saka2931.jp/news/${a.id}`} target="_blank" rel="noopener noreferrer" className="text-[#0076a3]">
                     詳細
                   </a>
                 </span>
@@ -107,7 +114,10 @@ export default async function HomePage() {
           </div>
           <div className="text-right mt-5">
             <Link href="/info" className="text-[#0076a3] text-sm no-underline">
-              &rarr; 詳細を見る
+              <span className="inline-flex items-center gap-1">
+                <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+                詳細を見る
+              </span>
             </Link>
           </div>
         </section>
@@ -123,7 +133,7 @@ export default async function HomePage() {
           </p>
           <div className="my-8">
             <Link
-              href="https://saka2931.jp/contact?service=legal_life"
+              href="https://saka2931.jp/contact?service=legal_life" target="_blank" rel="noopener noreferrer"
               className="inline-block w-full sm:w-auto min-w-[150px] bg-[#b2e2e8] text-[#333] font-bold rounded-[10px] px-6 sm:px-12 py-4 shadow-[0_4px_6px_rgba(0,0,0,0.1)] transition-all duration-300 hover:bg-[#7ddce8] hover:shadow-[0_8px_15px_rgba(0,0,0,0.15)] hover:-translate-y-1"
             >
               お問い合わせはこちら
