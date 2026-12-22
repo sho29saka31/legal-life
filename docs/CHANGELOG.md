@@ -3,7 +3,7 @@
 このセッションで把握している主要な変更履歴。日付が特定できないものは実施内容のみ記載。
 
 ## 2026-12-22(外部へのリンクを、新しいタブで開く)
-- Change: 別のサイト(saka2931.jp の別のサブドメイン・e-Gov・GitHub Pages など)へのリンクに、`target="_blank" rel="noopener noreferrer"` を付けた。`rel="noopener"` だけ・`rel="noreferrer"` だけのものも、`noopener noreferrer` にそろえた。同じサイトの中のリンクと、ログインの転送(リダイレクト)は、そのまま
+- Change: 別のサイト(saka2931.jp の別のサブドメイン・e-Gov・GitHub Pages など)へのリンクに、`target="_blank" rel="noopener noreferrer"` を付けた。`rel="noopener"` だけ・`rel="noreferrer"` だけのものも、`noopener noreferrer` にそろえた。ただし、ログイン・新規登録・アカウント画面(auth)へのリンクと、アカウント設定から各サービスの設定へのリンクは、一般的な動きに合わせて、同じタブで開く。同じサイトの中のリンクと、ログインの転送(リダイレクト)も、そのまま
 
 ## 2026-12-18（記号と絵文字を、インライン SVG に置き換える）
 - Change: 画面に出していた記号・絵文字(▲ ◀ ▶ → ← › × ✓ ✕ ⭕ ❌ ✅ 🎉 🏆 📖 📚 📰 📜 🎓 🛡️)を、`components/icons.tsx` のインライン SVG に置き換えた。色は `currentColor` で、文字の色に合わせる。追加したアイコン: 矢印・山かっこ(左右・上)・丸(正解)・丸のばつ(不正解)・丸のチェック・きらきら・トロフィー・学位帽・盾

@@ -94,7 +94,6 @@ export default function PlanPage() {
             {p.href ? (
               <Link
                 href={p.href}
-                {...(p.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className={`block w-4/5 text-center font-bold rounded px-5 py-2.5 text-sm text-white ${
                   p.featured ? "bg-[#3498db]" : "bg-[#2c3e50]"
                 }`}
