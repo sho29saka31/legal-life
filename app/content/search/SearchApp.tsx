@@ -125,7 +125,7 @@ export default function SearchApp() {
           <br />
           <small>
             出典: e-Govポータル (
-            <a href="https://www.e-gov.go.jp/" target="_blank" rel="noreferrer" className="underline">
+            <a href="https://www.e-gov.go.jp/" target="_blank" rel="noopener noreferrer" className="underline">
               https://www.e-gov.go.jp
             </a>
             )
@@ -246,7 +246,7 @@ export default function SearchApp() {
                 <div key={lawId} className="bg-white border border-gray-200 rounded-xl p-4">
                   <p className="font-bold mb-2">{title}</p>
                   <div className="text-sm text-gray-600 space-y-1 mb-3">
-                    <p>法令ID: <a href={`https://laws.e-gov.go.jp/law/${lawId}`} target="_blank" rel="noreferrer" className="text-primary-dark underline">{lawId}</a></p>
+                    <p>法令ID: <a href={`https://laws.e-gov.go.jp/law/${lawId}`} target="_blank" rel="noopener noreferrer" className="text-primary-dark underline">{lawId}</a></p>
                     <p>法令番号: {info.law_num || "不明"}</p>
                     <p>公布日: {convertToJapaneseCalendar(info.promulgation_date)}</p>
                     <p>最新改正公布日: {convertToJapaneseCalendar(revision.amendment_promulgation_date) !== "不明" ? convertToJapaneseCalendar(revision.amendment_promulgation_date) : "(改正情報なし)"}</p>

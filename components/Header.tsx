@@ -114,7 +114,7 @@ export default function Header({
             <li className="mb-5"><Link href="/info/about" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">サイト概要</Link></li>
             <li className="mb-5"><Link href="/info" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">お知らせ</Link></li>
             <li className="mb-5"><Link href="/info/faq" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">よくある質問</Link></li>
-            <li className="mb-5"><Link href="https://saka2931.jp/contact?service=legal_life" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">お問い合わせ</Link></li>
+            <li className="mb-5"><Link href="https://saka2931.jp/contact?service=legal_life" target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">お問い合わせ</Link></li>
             <li className="mb-5"><Link href="/info/map" onClick={() => setOpen(false)} className="text-gray-800 hover:text-primary-dark">サイトマップ</Link></li>
           </ul>
         </nav>
@@ -151,7 +151,7 @@ function Announcements({ items }: { items: Announcement[] }) {
           <p className="text-sm text-[#333] leading-snug m-0">
             {item.title} {item.dateLabel}
             <a
-              href={`https://saka2931.jp/news/${item.id}`}
+              href={`https://saka2931.jp/news/${item.id}`} target="_blank" rel="noopener noreferrer"
               className="text-[#0076a3] font-bold underline ml-2"
             >
               確認する

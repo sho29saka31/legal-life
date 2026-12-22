@@ -10,13 +10,13 @@ export default function Footer() {
           </Link>
         </p>
         <ul className="flex flex-wrap justify-center gap-5 list-none p-0 m-0">
-          <li><Link href="https://saka2931.jp/privacy" className="text-gray-500 text-xs hover:underline">プライバシーポリシー</Link></li>
-          <li><Link href="https://saka2931.jp/terms" className="text-gray-500 text-xs hover:underline">利用規約</Link></li>
-          <li><Link href="https://saka2931.jp/disclaimer" className="text-gray-500 text-xs hover:underline">免責事項</Link></li>
-          <li><Link href="https://saka2931.jp/cookie" className="text-gray-500 text-xs hover:underline">クッキーポリシー</Link></li>
+          <li><Link href="https://saka2931.jp/privacy" target="_blank" rel="noopener noreferrer" className="text-gray-500 text-xs hover:underline">プライバシーポリシー</Link></li>
+          <li><Link href="https://saka2931.jp/terms" target="_blank" rel="noopener noreferrer" className="text-gray-500 text-xs hover:underline">利用規約</Link></li>
+          <li><Link href="https://saka2931.jp/disclaimer" target="_blank" rel="noopener noreferrer" className="text-gray-500 text-xs hover:underline">免責事項</Link></li>
+          <li><Link href="https://saka2931.jp/cookie" target="_blank" rel="noopener noreferrer" className="text-gray-500 text-xs hover:underline">クッキーポリシー</Link></li>
           <li className="text-gray-300">|</li>
           <li><Link href="/info/map" className="text-gray-500 text-xs hover:underline">サイトマップ</Link></li>
-          <li><Link href="https://saka2931.jp/contact?service=legal_life" className="text-gray-500 text-xs hover:underline">お問い合わせ</Link></li>
+          <li><Link href="https://saka2931.jp/contact?service=legal_life" target="_blank" rel="noopener noreferrer" className="text-gray-500 text-xs hover:underline">お問い合わせ</Link></li>
         </ul>
       </div>
     </footer>

@@ -8,7 +8,7 @@ export function SourceList({ sources, checkedAt }: { sources: Source[]; checkedA
       <ul className="list-disc pl-5 space-y-1.5 text-sm">
         {sources.map((s) => (
           <li key={s.url}>
-            <a href={s.url} target="_blank" rel="noreferrer" className="text-primary-dark underline break-all">
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-primary-dark underline break-all">
               {s.label}
             </a>
           </li>
